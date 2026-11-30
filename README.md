@@ -1,138 +1,237 @@
 # Train Away
 
-Aplicación móvil desarrollada con Flutter para crear reservas de tren. Permite elegir el trayecto, indicar los pasajeros y las opciones del viaje, seleccionar fecha y hora, revisar el resumen y confirmar la reserva.
+Aplicación móvil desarrollada con Flutter para reservar viajes de tren. Permite elegir el
+trayecto, los pasajeros, la categoría y los servicios adicionales, seleccionar fecha y hora,
+revisar el resumen y confirmar la reserva. Las reservas confirmadas se guardan en el
+dispositivo y el último trayecto se recuerda entre sesiones.
+
+> Proyecto académico de la Actividad 3 de Desarrollo para Dispositivos Móviles. La aplicación
+> simula el proceso de reserva: no conecta con un servicio real ni compra billetes. Los
+> catálogos (estaciones, categorías, opciones y horarios) se cargan desde
+> `lib/mocks/mock_service.dart`.
 
 ## Funcionalidades
 
-- Selección de origen y destino entre estaciones disponibles. No se puede elegir la misma estación para ambos, pudiendo ser las opciones.
-- Selección de entre 1 y 8 pasajeros y de categoría ('1ª clase' y '2ª clase').
-- Selección de opciones adicionales del viaje (equipaje, servicio restaurante y coche cama).
-- Calendario en español con fechas disponibles desde el mes actual y selección de hora predifinidas para todos los días.
-- Revisión de los datos antes de confirmar y pantalla de confirmación de reserva de cita.
-- El logo reinicia el flujo y restaura los valores iniciales.
-- Carga de los datos de la aplicación desde un sistema de mock para simular una base de datos.
+- Selección de origen y destino entre las estaciones disponibles, sin repetir estación.
+- Entre 1 y 8 pasajeros y categoría de 1ª o 2ª clase.
+- Servicios adicionales: equipaje, restaurante y coche cama.
+- Calendario en español con las fechas disponibles y selección de hora.
+- Resumen de la reserva antes de confirmar, con diálogo de confirmación no anulable.
+- Pantalla de reserva confirmada con acceso directo a «Mis reservas».
+- Sección «Mis reservas» con el historial y el detalle de cada reserva.
+- Persistencia de las reservas confirmadas en SQLite.
+- Recuerdo del último origen y destino con `SharedPreferencesAsync`.
+- Barra de navegación inferior común a todas las pantallas.
+- Extra: tema claro/oscuro persistente.
 
-> La aplicación muestra un flujo de reserva de demostración. No conecta con un servicio de reservas ni compra billetes, todo se realiza desde el archivo mock_service.dart y las clases dentro de la
-> carpeta models.
+## Flujo de la aplicación
 
-## Flujo general de páginas
-
-El flujo de la aplicación se estructura en diferentes pasos que se establecen desde la actividad de Penpot: 
-
-> Pantalla de formulario → Pantalla de selección de fecha y hora → Pantalla del resumen de la reserva → Pantalla de la confirmación de la reserva. 
-
-Cada pantalla se comunica con la siguiente a través de los datos seleccionados por el usuario (origen, destino, pasajeros, categoría, opciones, fecha y hora), pasándose mediante el Navigator de Flutter como resultado de la pantalla anterior.
-
-
-```bash
-Formulario de reserva <──────────────(No)──────────┐
-│                                                  │
-└──> Selección de fecha y hora del tren            │
-     │                                             │
-     └──> Previsualización de la reserva           │
-          │                                        │
-          └──> Diálogo de confirmación ────────────┘
-               │
-              (Sí)
-               └──> Confirmación de reserva completada
+```text
+Formulario reserva ──> Fecha reserva ──> Confirmación de reserva
+        ↑                                        │
+        │                                   (diálogo)
+        │                              Sí ───────┴────── No
+        │                               │                │
+        │                               ▼                │
+        │                      Reserva confirmada        │
+        │                               │                │
+        └─────────────── Mis reservas <─┘                │
+                        └──> Detalle de reserva          │
+                                                         ▼
+                                              Formulario reserva
+                                             (datos conservados)
 ```
 
-## Gestión de estado y navegación
+La barra inferior está visible en todas las pantallas de ambas secciones y el botón «atrás»
+del sistema respeta la pila de navegación.
 
-La aplicación gestiona el estado de la reserva mediante variables propias de la pantalla principal y un enum con diferentes valores (ReservationStep: form, summary, success) que determina qué pantalla se muestra en cada momento. 
+## Estado compartido
 
-El uso de Navigator permite abrir la pantalla de selección de fecha y hora para recibir el resultado (DateTimeSelection) y continuar el flujo.
+`ReservaModel` extiende `ChangeNotifier` y guarda la reserva en curso: origen, destino,
+número de pasajeros, categoría, opciones de viaje, fecha y hora. Se registra con
+`ChangeNotifierProvider` dentro del `MultiProvider` de `main.dart`.
 
-Finalmente, el logo de la aplicación nos reinicia el flujo restaurando la aplicación a los valores iniciales, ya que no deja de tratarse de un mock visual, que sirve como muestra al cliente.
+- Los datos son privados y se modifican mediante métodos que llaman a `notifyListeners()`.
+- Las pantallas usan `context.watch` en `build()` para mostrar los datos y `context.read` en
+  los callbacks para modificarlos.
+- `crearReserva()` valida los datos y construye el objeto `Reserva` que se guarda en SQLite.
 
-### Paso de parámetros entre pantallas
+No todo vive en el estado compartido: los catálogos del mock y su indicador de carga, los
+horarios disponibles y la consulta del detalle se gestionan de forma local porque solo se
+usan en su pantalla.
 
-La comunicación entre pantallas se realiza mediante el estado de la pantalla principal (ConfirmationPage definida en main.dart) y el retorno de resultados a través del Navigator de Flutter.
- 
-- Del formulario a la selección de fecha y hora: los datos del viaje (origen, destino, pasajeros, categoría y opciones) se almacenan en las variables del estado de la pantalla principal y se envían a FormPage como parámetros. Al pulsar la acción principal ("Reservar"), la pantalla principal abre la pantalla de selección de fecha y hora mediante Navigator.push, para recibir el resultado (DateTimeSelection) una vez el usuario confirma la fecha y la hora.
+| Provider | Responsabilidad |
+|---|---|
+| `ReservaModel` | Reserva en curso compartida por el formulario, la fecha y el resumen. |
+| `ReservasProvider` | Puente entre `ReservationDatabase` y las pantallas de «Mis reservas». |
+| `LastTrainProvider` | Último origen y destino con `SharedPreferencesAsync`. |
+| `ThemeProvider` | Tema claro/oscuro persistente (extra). |
 
-- De la selección al resumen: la pantalla de fecha y hora devuelve los datos seleccionados (que son la fecha y la hora) al cerrar la ruta mediante Navigator.pop, momento en el que la pantalla principal los recibe y avanza al estado summary, mostrando la ReservationConfirmedPage con todos los datos del viaje.
+## Navegación con go_router
 
-- Del resumen a la confirmación: la pantalla de resumen muestra los datos recibidos y, mediante el botón de acción, abre el ConfirmationDialog. Si el usuario confirma, la aplicación avanza al estado success (pantalla de éxito); si cancela, vuelve al estado form.
+Toda la navegación se define en un único `GoRouter`, conectado con `MaterialApp.router`
+mediante `routerDelegate`, `routeInformationProvider` y `routeInformationParser`. La ruta
+inicial es `/reservar`. Un `ShellRoute` construye una sola vez `AppBanner` y `BottomNavBar`
+para todas las pantallas.
 
-- De la confirmación al reinicio: al finalizar este flujo (éxito o cancelación por parte del cliente), y el logo de la aplicación reinicia el flujo restaurando los valores iniciales.
+| Ruta | Pantalla | Cómo se llega |
+|---|---|---|
+| `/reservar` | Formulario reserva | Ruta inicial y pestaña «Reservar». |
+| `/reservar/fecha` | Fecha reserva | Ruta hija de `/reservar`, se apila con `push`. |
+| `/reservar/confirmacion` | Confirmación de reserva | Ruta hija de `/reservar/fecha`, se apila con `push`. |
+| `/reserva-confirmada` | Reserva confirmada | Se llega con `go` tras guardar. |
+| `/mis-reservas` | Mis reservas | Pestaña «Mis reservas». |
+| `/mis-reservas/:id` | Detalle de reserva | Ruta hija con el id, se apila con `push`. |
+| `/ajustes?place=` | Ajustes (apariencia) | Extra; `place` indica la sección de origen. |
 
+Se usa `context.push` para las pantallas hijas del recorrido (fecha, confirmación, detalle y
+ajustes) porque deben apilarse y permitir volver atrás. Se usa `context.go` para cambiar
+entre las secciones principales, ir a «Reserva confirmada» y volver al formulario al
+rechazar el diálogo, porque en esos casos no se quiere conservar la pila anterior. Los datos
+no se pierden al volver porque viven en `ReservaModel`.
+
+El detalle recibe únicamente el identificador desde
+`GoRouterState.of(context).pathParameters['id']` y obtiene la reserva con
+`ReservasProvider.selectReserva(id)`. No se usa `extra` para pasar la reserva completa.
+
+El diálogo se muestra con `showDialog<bool>` y devuelve `true` al confirmar y `false` al
+rechazar. Tras el `await` se comprueba `context.mounted` antes de navegar o mostrar un
+`SnackBar`.
+
+## Persistencia local
+
+### Reservas en SQLite
+
+`ReservationDatabase` es la única clase que conoce SQL y el fichero de la base de datos. Crea
+`train_away.db` la primera vez y la tabla `reservas`:
+
+```sql
+CREATE TABLE reservas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  origen TEXT NOT NULL,
+  destino TEXT NOT NULL,
+  pasajeros INTEGER NOT NULL,
+  categoria TEXT NOT NULL,
+  opciones TEXT NOT NULL,
+  fecha TEXT NOT NULL,
+  hora TEXT NOT NULL
+);
+```
+
+`Reserva.toMap()` y `Reserva.fromMap()` convierten entre el objeto Dart y la fila. Las
+consultas usan siempre `?` y `whereArgs`; el historial se ordena con `orderBy: 'id DESC'`.
+`ReservasProvider` hace de puente con las pantallas de «Mis reservas».
+
+### Último trayecto y tema
+
+`LastTrainProvider` guarda el origen y el destino de la última reserva con
+`SharedPreferencesAsync` y los recupera al abrir el formulario. La primera vez no hay
+valores guardados y se usan las estaciones por defecto del mock. `ThemeProvider` guarda del
+mismo modo la preferencia de tema claro/oscuro.
+
+Se separan ambos mecanismos porque SQLite almacena las reservas completas y permite
+consultarlas por identificador, mientras que `SharedPreferencesAsync` guarda valores simples
+como el último trayecto o la apariencia.
+
+## Estructura del proyecto
+
+```text
+lib/
+├── main.dart                    # MultiProvider, GoRouter y MaterialApp.router
+├── core/configs/app_theme.dart  # Temas claro y oscuro
+├── data/
+│   └── reservation_database.dart # Acceso a SQLite (train_away.db)
+├── mocks/
+│   └── mock_service.dart        # Datos simulados de estaciones, categorías y horarios
+├── models/
+│   ├── clases_mock/             # Station, TravelCategory, TravelOption, TravelSchedule
+│   └── clases_reserva/          # Reserva y ReservaModel
+├── navigation/
+│   └── reserva_reinicio.dart    # Reinicio del flujo de reserva
+├── pages/
+│   ├── reservar_pages/          # Formulario, fecha, confirmación, éxito y diálogo
+│   ├── mis_reservas_pages/      # Lista, detalle y widgets de reserva
+│   └── settings_pages/          # Ajustes de apariencia
+├── providers/
+│   ├── reservas_provider.dart
+│   ├── last_train_provider.dart
+│   └── theme_provider.dart
+├── theme/app_colors.dart
+└── widgets/
+    ├── elements_styles/         # Botones, campos y etiquetas
+    ├── hour_selector/           # Selector de hora
+    └── navegation/              # AppBanner y BottomNavBar
+```
 
 ## Requisitos
 
-- Flutter instalado y configurado.
-- Un emulador, dispositivo móvil o navegador web siendo todos compatibles con Flutter.
-
-Comprueba la instalación con:
-
-```bash
-flutter doctor
-```
+- Flutter instalado y configurado (`flutter doctor`).
+- Un emulador Android o un dispositivo físico. `sqflite` no está disponible en Flutter web.
 
 ## Ejecutar
-
-Desde la carpeta `train_away`:
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-Para ejecutar en un dispositivo concreto, consulta los destinos disponibles y selecciona su identificador:
+Para elegir un dispositivo:
 
 ```bash
 flutter devices
 flutter run -d <device>
 ```
 
-## Estructura del proyecto
+## Comprobaciones
 
-```text
-┌── android/                # Configuracion para Android
-├── assets/                 # Fuentes e imagenes
-│   ├── fonts/              # Tipografías de la aplicación
-│   └── img/                # Icono y recursos gráficos
-├── ios/                    # Configuracion para iOS
-├── lib/                    # Codigo Dart de la aplicacion
-│   ├── main.dart           # Inicio y flujo principal
-│   ├── pages/              # Pantallas y dialogo de reserva
-│   ├── theme/              # Colores de la aplicacion
-│   ├── models/             # Clases estáticas para cargar los datos
-│   ├── mocks/              # Mock para poder recuperar los datos
-│   └── widgets/            # Componentes reutilizables
-│    
-├── linux/                  # Configuracion para Linux
-├── macos/                  # Configuracion para macOS
-├── test/                   # Pruebas del proyecto
-├── web/                    # Configuracion y recursos web
-├── windows/                # Configuracion para Windows
-├── .gitignore              # Archivos excluidos de Git
-├── analysis_options.yaml   # Reglas de analisis de Dart
-├── pubspec.yaml            # Dependencias y recursos del proyecto
-├── pubspec.lock            # Versiones instaladas de dependencias
-└── README.md               # Documentacion del proyecto
+```bash
+dart analyze lib
+flutter test
 ```
+
+Prueba manual recomendada: completar una reserva, cancelar en el diálogo, cerrar la app por
+completo, volver a abrirla y comprobar que la reserva sigue en «Mis reservas», que el
+formulario trae el último trayecto y que la barra inferior marca la sección correcta.
 
 ## Dependencias principales
 
-- `syncfusion_flutter_datepicker`: Calendario para seleccionar la fecha, habiendose precreado (sin la necesidad de alargar el código para hacer un calendario a mano). Usado en la página `date_time_page.dart`.
-- `syncfusion_localizations`: Localización del calendario, para poder traducir todo el contenido del calendario al lenguaje del propio sistema.  Usado en la página `main.dart`.
-- `flutter_localizations`: Localización de componentes Flutter, permitiendo delegar en el sistema el tipo de traducción que va a usar. Usado en la página `main.dart`. 
+- `provider`: estado compartido con `ChangeNotifier`.
+- `go_router`: navegación declarativa, rutas hijas y `ShellRoute`.
+- `sqflite`: base de datos SQLite local para las reservas.
+- `path`: construcción de la ruta del fichero de base de datos.
+- `shared_preferences`: último trayecto y tema con `SharedPreferencesAsync`.
+- `syncfusion_flutter_datepicker` y `syncfusion_localizations`: calendario en español.
+- `flutter_localizations`: localización de los componentes de Flutter.
 
 ## Configuración del icono
 
-El proyecto configura `flutter_launcher_icons` en `pubspec.yaml`. Para volver a generar los iconos de Android e iOS después de cambiar la imagen configurada:
+El proyecto configura `flutter_launcher_icons` en `pubspec.yaml`. Para regenerar los iconos
+de Android e iOS tras cambiar la imagen:
 
 ```bash
 dart run flutter_launcher_icons
 ```
 
+## Notas de desarrollo
+
+- `onCreate` solo se ejecuta la primera vez que se crea la base de datos. Si cambia la
+  estructura de la tabla, desinstala la app del emulador o borra sus datos antes de probar.
+- `sqflite` requiere emulador Android o dispositivo físico; no funciona en web.
+- Las reservas no se pueden anular, por lo que no se implementan modificación ni borrado.
+
+## Entrega
+
+El ZIP debe incluir `lib/`, `assets/`, `android/`, `ios/`, `pubspec.yaml`, `pubspec.lock`,
+`analysis_options.yaml` y `README.md`. Excluye `build/`, `.dart_tool/`, `.idea/`, `.gradle/`
+(dentro de `android/`), `Pods/` (dentro de `ios/`) y cualquier carpeta exclusiva del IDE.
+
 ## Bibliografía
 
-- [Documentación oficial de Flutter](https://docs.flutter.dev/)
-- [Internacionalización y localización en Flutter](https://docs.flutter.dev/ui/internationalization)
-- [Clase Navigator de Flutter](https://api.flutter.dev/flutter/widgets/Navigator-class.html)
-- [Guía de inicio de SfDateRangePicker de Syncfusion](https://help.syncfusion.com/flutter/daterangepicker/getting-started)
-- [Introducción al lenguaje Dart](https://dart.dev/language)
-- [Clase MaterialApp de Flutter](https://api.flutter.dev/flutter/material/MaterialApp-class.html)
-- [Paquete syncfusion_localizations](https://pub.dev/packages/syncfusion_localizations)
+- [go_router](https://pub.dev/packages/go_router)
+- [provider](https://pub.dev/packages/provider)
+- [sqflite](https://pub.dev/packages/sqflite)
+- [shared_preferences](https://pub.dev/packages/shared_preferences)
+- [path](https://pub.dev/packages/path)
+- [Navigation and routing · Flutter](https://docs.flutter.dev/ui/navigation)
+- [State management · Flutter](https://docs.flutter.dev/data-and-backend/state-mgmt/simple)
+- [ChangeNotifier · Flutter](https://docs.flutter.dev/learn/pathway/tutorial/change-notifier)
