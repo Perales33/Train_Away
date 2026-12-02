@@ -53,12 +53,13 @@ class AppBanner extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
 
-      // Acciones que aparecen al final de la barra.
+      // Acciones del menú, que permite acceder al menú de ajustes.
       actions: [
         IconButton(
           icon: Icon(Icons.menu, size: 34, color: colors.onSurface),
           onPressed: () {
-
+            // Navega a los ajustes, pero guardando de forma persistente el lugar de procedencia para volver a él al cerrar los ajustes.
+            // Mediante el parámetro 'place' se pasa la ruta actual codificada para que pueda ser decodificada al volver.
             context.push('/ajustes?place=${Uri.encodeComponent(currentPath)}');
           } 
         ),

@@ -1,12 +1,12 @@
-// lib/core/configs/app_theme.dart
-
 import 'package:flutter/material.dart';
 import 'package:train_away/theme/app_colors.dart';
 
+// Definición de la clase para el tema de la aplicación, siendo claro y oscuro.
 abstract final class AppTheme {
   static const Color _darkBackground = Color(0xFF121212);
   static const Color _darkSurface = Color(0xFF1E1E1E);
 
+  // Tema claro
   static ThemeData get light {
     const scheme = ColorScheme(
       brightness: Brightness.light,
@@ -28,7 +28,8 @@ abstract final class AppTheme {
       surfaceTint: AppColors.navy,
       surfaceContainerHigh: AppColors.surfaceGrey,
     );
-
+    
+    // Retorno del tema claro con configuraciones predefinidas.
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
@@ -53,6 +54,7 @@ abstract final class AppTheme {
     );
   }
 
+  // Tema oscuro
   static ThemeData get dark {
     const scheme = ColorScheme(
       brightness: Brightness.dark,
@@ -76,6 +78,7 @@ abstract final class AppTheme {
       primaryContainer: AppColors.navyLigth,
     );
 
+    // Retorno del tema oscuro con configuraciones predefinidas.
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,

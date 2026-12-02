@@ -43,6 +43,7 @@ class SuccessPage extends StatelessWidget {
             ),
           ),
           Row(
+            // Botones de acción que permiten redirigirse a la página de inicio o a la de mis reserva.
             children: [
               Expanded(
                 child: AppBottomButton(

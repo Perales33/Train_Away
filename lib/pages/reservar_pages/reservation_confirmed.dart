@@ -13,6 +13,7 @@ class ReservationConfirmedPage extends StatelessWidget {
 
   const ReservationConfirmedPage({super.key});
 
+  // Métdo que permite confirmar la reserva, en base al parámetro de confirmación que devuelve el diálogo de confirmación.
   Future<void> _confirmReserva(BuildContext context) async {
     final confirmar = await showDialog<bool>(
       context: context, 
@@ -21,11 +22,14 @@ class ReservationConfirmedPage extends StatelessWidget {
 
     if(!context.mounted || confirmar == null) { return; }
 
+    // En caso de que el usuario le dé a no en el dialogo de confirmación, se redirige a la página de reserva, sin reiniciar los parámetros de la reserva.
     if(confirmar == false) {
       context.go('/reservar');
       return;
     }
 
+    // En caso de que el usuario confirme la reserva, se guarda en la base de datos y se redirige a la página de confirmación de reserva.
+    // También, actualiza el último viaje realizado, para que se pueda mostrar en la página de inicio con shared_preferences.
     try {
       final model = context.read<ReservaModel>();
       final reserva = model.crearReserva();

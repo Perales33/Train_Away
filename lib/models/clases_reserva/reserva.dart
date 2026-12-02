@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+// Clase que representa una reserva.
 class Reserva {
+  // Constructor de la clase.
   const Reserva({
     this.id,
     required this.origen,
@@ -21,6 +23,7 @@ class Reserva {
   final DateTime fecha;
   final String hora;
 
+  // Método que convierte la reserva en un mapa, para su almacenamiento o recuperación desde SQLite.
   Map<String, Object?> toMap() => {
     'id': id,
     'origen': origen,
@@ -32,6 +35,7 @@ class Reserva {
     'hora': hora,
   };
 
+  // Método que crea la reserva a partir del mapa, para su almacenamiento o recuperación desde SQLite.
   factory Reserva.fromMap(Map<String, Object?> map) {
     final opcionesJson = map['opciones'] as String? ?? '{}';
     final opcionesDecoded = jsonDecode(opcionesJson) as Map<String, dynamic>;
@@ -50,6 +54,7 @@ class Reserva {
     );
   }
 
+  // Conversión del mes de la reserva a un formato legible para el usuario.
   String get formatDate {
     return "${fecha.day} de $_monthString de ${fecha.year}";
   }

@@ -30,7 +30,8 @@ class ConfirmationDialog extends StatelessWidget {
         style: TextStyle(fontWeight: FontWeight(600), fontSize: 16),
       ),
 
-      // Definimos las acciones del dialogo, en caso de que sí va a la pantalla de confirmación, y en el caso de que no, vuelve al formulario de reserva.
+      // Definimos las acciones del dialogo, en caso de que sí va a la pantalla de confirmación, y en el caso de que no, vuelve al formulario de reserva,
+      // mediante Navigator.of(context).pop<bool>(true) o false, dependiendo de la respuesta del usuario para pasar el parámetro.
       actions: [
         Row(
           children: [

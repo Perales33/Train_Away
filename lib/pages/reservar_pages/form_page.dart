@@ -140,7 +140,8 @@ class _FormPageState extends State<FormPage> {
                   const FormFieldLabel('Origen'),
                   FormDropdown<String>(
                     // Con value definimos el valor por defecto que se cargará tanto para el Origen, el Destino, la Categoría y el número de pasajeros, aunque cada uno en su elemento, 
-                    // y con values definimos los valores que emplearán los dropdowns.
+                    // y con values definimos los valores que emplearán los dropdowns. En este caso, como solo hace falta leer una vez el valor, no se emplea un watch, 
+                    // sino un read, ya que no necesitamos que se reconstruya el widget cada vez que cambie el valor.
                     value: origen,
                     values: stationNames.where((name) => name != destino).toList(),
                     onChanged: (value) {

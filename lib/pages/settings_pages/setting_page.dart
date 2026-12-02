@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:train_away/providers/theme_provider.dart';
 
+// Clase que permite representar la página de ajustes de la aplicación.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
+  // Widget que construye la interfaz de ajustes.
   @override
   Widget build(BuildContext context) {
+    // Permitimos cambiar el tema de la aplicación mediante el ThemeProvider.
     final themeProvider = context.watch<ThemeProvider>();
     final isDarkMode = themeProvider.themeMode == ThemeMode.dark;
 

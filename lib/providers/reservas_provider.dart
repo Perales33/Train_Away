@@ -2,19 +2,24 @@ import 'package:flutter/foundation.dart';
 import 'package:train_away/data/reservation_database.dart';
 import 'package:train_away/models/clases_reserva/reserva.dart';
 
+// Clase para la persistencia de las reservas en la base de datos local.
 class ReservasProvider extends ChangeNotifier {
+  // Constructor de la base de datos.
   ReservasProvider(this._db);
 
+  // Instancia de la base de datos.
   final ReservationDatabase _db;
 
   List<Reserva> _reservas = [];
   bool _cargando = false;
   String? _error;
 
+  // Getters para acceder a los datos, ver el estado y obtener los errores.
   List<Reserva> get reservas => List.unmodifiable(_reservas);
   bool get cargando => _cargando;
   String? get error => _error;
 
+  // Método para cargar las reservas desde la base de datos.
   Future<void> chargeReservas() async {
     _cargando = true;
     _error = null;
@@ -30,6 +35,7 @@ class ReservasProvider extends ChangeNotifier {
     }
   }
 
+  // Método para guardar en la base de datos una reserva y actualizar las resevas en memoria.
   Future<Reserva> saveReserva(Reserva reserva) async {
     final id = await _db.insertReserva(reserva);
     final savedReserva = Reserva(
@@ -49,14 +55,8 @@ class ReservasProvider extends ChangeNotifier {
     return savedReserva;
   }
 
+  // Método que permite seleccionar una reserva dado su id.
   Future<Reserva?> selectReserva(int id) {
     return _db.selectReserva(id);
   }
-  /* Se comenta el método porque según el enunciado no se puede eliminar reservas.
-  Future<void> deleteReserva(int id) async {
-    await _db.deleteReserva(id);
-    _reservas = _reservas.where((reserva) => reserva.id != id).toList();
-    notifyListeners();
-  }
-*/
 }

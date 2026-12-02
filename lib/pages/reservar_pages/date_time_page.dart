@@ -224,8 +224,8 @@ class _DateTimePageState extends State<DateTimePage> {
             ),
           ),
 
-          // Este botón se crea desde el main, pasandole como el label del botón que deberá crearse, y actualizará las variables
-          // hora y fecha, para mostrarsela en la sección de reservation_confirmed
+          // Botón de acción que permite continuar la reserva, solo si hace la selección de fecha y hora.
+          // Como resultado, se activa el método _confirmSelection que devuelve la selección y redirige a la pantalla de confirmación.
           AppBottomButton(
             label: 'Reservar',
             outlined: !reserveButtonActive,

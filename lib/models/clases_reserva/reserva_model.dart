@@ -2,8 +2,11 @@ import 'package:flutter/foundation.dart';
 
 import 'reserva.dart';
 
+// Clase que hace de modelo de reservas, actualizando los datos y notificando cuando hay cambios.
+// Además, permite almacenar los datos, creando la persistencia de la aplicación.
 class ReservaModel extends ChangeNotifier
 {
+  // Variables con valores por defecto de la reserva.
   String _origen = '';
   String _destino = '';
   int _pasajeros = 1;
@@ -12,6 +15,7 @@ class ReservaModel extends ChangeNotifier
   DateTime? _fecha;
   String? _hora;
 
+  // Getters para el acceso a los datos.
   String get origen => _origen;
   String get destino => _destino;
   int get pasajeros => _pasajeros;
@@ -20,6 +24,7 @@ class ReservaModel extends ChangeNotifier
   DateTime? get fecha => _fecha;
   String? get hora => _hora;
 
+  // Setters para actualizar datos y notificar de los cambios.
   void setTrayecto({
     required String origen,
     required String destino
@@ -72,7 +77,7 @@ class ReservaModel extends ChangeNotifier
     notifyListeners();
   }
 
-
+  // Método que permite crear la reserva a partir de los datos.
   Reserva crearReserva()
   {
     final fechaSel = _fecha;
@@ -93,6 +98,7 @@ class ReservaModel extends ChangeNotifier
     );
   }
 
+  // Método para resetear la reserva manteniendo los valores por defecto.
   void resetReserva({
     required String origen,
     required String destino
