@@ -67,8 +67,8 @@ class _FormPageState extends State<FormPage> {
       return;
     }
 
-    final defaultOrigen = stations.first.name;
-    final defaultDestino = stations[1].name;
+    final defaultOrigen = (await _mockService.getDefaultOrigin()).name;
+    final defaultDestino = (await _mockService.getDefaultDestination()).name;
 
     final savedOrigen = lastTrain.origen;
     final savedDestino = lastTrain.destino;

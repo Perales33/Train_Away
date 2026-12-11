@@ -115,4 +115,29 @@ class MockService {
       TravelSchedule(id: '19-00', time: '19:00'),
       TravelSchedule(id: '21-00', time: '21:00'),
     ];
+
+  static const defaultOriginId = 'almeria';
+  static const defaultDestinationId = 'cadiz';
+  static const defaultCategoryId = 'first';
+  static const defaultScheduleId = '07-00';
+
+  Future<Station> getDefaultOrigin() async => 
+  (await getStations()).firstWhere(
+    (station) => station.id == defaultOriginId
+  );
+
+  Future<Station> getDefaultDestination() async =>
+  (await getStations()).firstWhere(
+    (station) => station.id == defaultDestinationId
+  );
+
+  Future<TravelCategory> getDefaultCategory() async =>
+  (await getCategories()).firstWhere(
+    (category) => category.id == defaultCategoryId
+  );
+
+  Future<TravelSchedule> getDefaultSchedule() async =>
+  (await getSchedules()).firstWhere(
+    (schedule) => schedule.id == defaultScheduleId
+  );
 }

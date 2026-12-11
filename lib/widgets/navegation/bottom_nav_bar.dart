@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:train_away/navigation/reserva_reinicio.dart';
 
 /// Barra de navegación inferior con 2 secciones principales.
 /// Trabaja en conjunto con go_router para manejar la navegación.
@@ -19,7 +18,7 @@ class BottomNavBar extends StatelessWidget {
       currentIndex: currentIndex,
       onTap: (index) {
         if (index == 0) {
-          reiniciarReserva(context);
+          context.go('/reservar');
         } else {
           context.go('/mis-reservas');
         }
