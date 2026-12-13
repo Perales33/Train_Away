@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:train_away/data/repositories/reservation_repository.dart';
+import 'package:train_away/data/repositories/reservas/reservation_repository.dart';
 import 'package:train_away/domain/models/reserva.dart';
 
 class ReservaDetalleViewModel extends ChangeNotifier {

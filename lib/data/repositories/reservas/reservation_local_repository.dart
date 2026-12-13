@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import 'package:train_away/data/repositories/reservation_repository.dart';
+import 'package:train_away/data/repositories/reservas/reservation_repository.dart';
 import 'package:train_away/domain/models/reserva.dart';
 import 'package:train_away/domain/models/reserva_db_dto.dart';
 
@@ -21,7 +21,19 @@ class ReservationLocalRepository implements ReservationRepository{
     final rutaDataBase = await getDatabasesPath();
     final ruta = join(rutaDataBase, 'train_away.db');
 
-    return openDatabase(ruta, version: 1, onCreate: _createDatabase);
+    return openDatabase(
+      ruta,
+      version: 2,
+      onCreate: _createDatabase,
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute(
+            'ALTER TABLE reservas '
+            'ADD COLUMN sincronizada INTEGER NOT NULL DEFAULT 1',
+          );
+        }
+      },
+    );
   }
 
   // Crea la tabla de reservas
@@ -35,7 +47,8 @@ class ReservationLocalRepository implements ReservationRepository{
         categoria TEXT NOT NULL,
         opciones TEXT NOT NULL,
         fecha TEXT NOT NULL,
-        hora TEXT NOT NULL
+        hora TEXT NOT NULL,
+        sincronizada INTEGER NOT NULL DEFAULT 0
       )
     ''');
   }
@@ -76,5 +89,27 @@ class ReservationLocalRepository implements ReservationRepository{
     }
 
     return ReservaDbDto.fromMap(resultado.first).toDomain();
+  }
+
+  Future<List<Map<String, Object?>>> selectPendientes() async {
+    final db = await _database;
+
+    return db.query(
+      'reservas',
+      where: 'sincronizada = ?',
+      whereArgs: [0]
+    );
+  }
+
+  Future<void> markSincronizada(int id) async
+  {
+    final db = await _database;
+
+    await db.update(
+      'reservas', 
+      {'sincronizada': 1},
+      where: 'id = ?',
+      whereArgs: [id]
+    );
   }
 }

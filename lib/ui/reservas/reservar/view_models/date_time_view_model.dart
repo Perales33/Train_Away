@@ -1,14 +1,15 @@
 import 'package:flutter/foundation.dart';
-import 'package:train_away/data/services/mock_train_service.dart';
+import 'package:train_away/data/repositories/trenes/train_repository.dart';
 import 'package:train_away/domain/models/travel_schedule.dart';
 
-class DateTimeViewModel extends ChangeNotifier {
-  DateTimeViewModel({required MockTrainService trainService})
-      : _trainService = trainService;
 
-  final MockTrainService _trainService;
+class DateTimeViewModel extends ChangeNotifier {
+  DateTimeViewModel({required TrainRepository trainRepository}) : _trainRepository = trainRepository;
+
+  final TrainRepository _trainRepository;
 
   List<TravelSchedule> _schedules = [];
+  TravelSchedule? _defaultSchedule;
   bool _loading = false;
   String? _error;
 
@@ -16,14 +17,7 @@ class DateTimeViewModel extends ChangeNotifier {
   bool get loading => _loading;
   String? get error => _error;
 
-  String? get defaultHour {
-    for (final schedule in _schedules) {
-      if (schedule.id == MockTrainService.defaultScheduleId) {
-        return schedule.time;
-      }
-    }
-    return _schedules.isEmpty ? null : _schedules.first.time;
-  }
+  String? get defaultHour => _defaultSchedule?.time;
 
   Future<void> loadSchedules() async {
     _loading = true;
@@ -31,7 +25,13 @@ class DateTimeViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _schedules = await _trainService.getSchedules();
+      final results = await Future.wait([
+        _trainRepository.getSchedules(),
+        _trainRepository.getDefaultSchedule(),
+      ]);
+
+      _schedules = results[0] as List<TravelSchedule>;
+      _defaultSchedule = results[1] as TravelSchedule;
     } catch (_) {
       _error = 'No se pudieron cargar los horarios';
     } finally {

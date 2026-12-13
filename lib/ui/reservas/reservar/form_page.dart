@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:train_away/data/services/mock_train_service.dart';
-
 import 'package:train_away/ui/reservas/reservar/view_models/form_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/last_train_view_model.dart';
@@ -11,6 +9,7 @@ import 'package:train_away/ui/shared/widgets/forms/form_dropdown.dart';
 import 'package:train_away/ui/shared/widgets/forms/form_field_label.dart';
 import 'package:train_away/ui/shared/widgets/forms/form_option.dart';
 import 'package:train_away/ui/shared/widgets/forms/form_select_field.dart';
+import 'package:train_away/data/repositories/trenes/train_repository.dart';
 
 class FormPage extends StatelessWidget
 {
@@ -19,8 +18,8 @@ class FormPage extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => FormViewModel(
-        trainService: const MockTrainService()
+      create: (providerContext) => FormViewModel(
+        trainRepository: providerContext.read<TrainRepository>()
       ),
       child: const FormPageContent(),
     );

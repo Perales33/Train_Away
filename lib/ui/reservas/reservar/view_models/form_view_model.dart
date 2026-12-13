@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:train_away/data/services/mock_train_service.dart';
+import 'package:train_away/data/repositories/trenes/train_repository.dart';
 import 'package:train_away/domain/models/stations.dart';
 import 'package:train_away/domain/models/travel_category.dart';
 import 'package:train_away/domain/models/travel_option.dart';
@@ -7,9 +7,9 @@ import 'package:train_away/ui/reservas/view_models/last_train_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
 
 class FormViewModel extends ChangeNotifier {
-  FormViewModel({required MockTrainService trainService}) : _trainService = trainService;
+  FormViewModel({required TrainRepository trainRepository}) : _trainRepository = trainRepository;
 
-  final MockTrainService _trainService;
+  final TrainRepository _trainRepository;
 
   List<Station> _stations = [];
   List<TravelCategory> _categories = [];
@@ -33,9 +33,9 @@ class FormViewModel extends ChangeNotifier {
 
     try {
       final results = await Future.wait([
-        _trainService.getStations(),
-        _trainService.getCategories(),
-        _trainService.getTravelOptions(),
+        _trainRepository.getStations(),
+        _trainRepository.getCategories(),
+        _trainRepository.getTravelOptions(),
       ]);
 
       _stations = results[0] as List<Station>;
@@ -44,9 +44,9 @@ class FormViewModel extends ChangeNotifier {
 
       await lastTrain.charge();
 
-      final defaultOrigin = (await _trainService.getDefaultOrigin()).name;
+      final defaultOrigin = (await _trainRepository.getDefaultOrigin()).name;
       final defaultDestination =
-          (await _trainService.getDefaultDestination()).name;
+          (await _trainRepository.getDefaultDestination()).name;
 
       final origin = reserva.origen.isNotEmpty
           ? reserva.origen

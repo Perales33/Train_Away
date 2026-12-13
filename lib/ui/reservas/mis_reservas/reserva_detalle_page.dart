@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'package:train_away/data/repositories/reservation_local_repository.dart';
+import 'package:train_away/data/repositories/reservas/reservation_local_repository.dart';
 import 'package:train_away/ui/reservas/mis_reservas/view_models/reserva_detalle_view_model.dart';
 import 'package:train_away/ui/reservas/mis_reservas/widgets/detalle_reserva.dart';
 import 'package:train_away/ui/reservas/mis_reservas/widgets/mensaje_detalle.dart';

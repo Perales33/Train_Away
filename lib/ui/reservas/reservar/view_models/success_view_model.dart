@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
-import 'package:train_away/data/services/mock_train_service.dart';
+import 'package:train_away/data/repositories/trenes/train_repository.dart';
 import 'package:train_away/ui/reservas/view_models/last_train_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
 
 class SuccessViewModel extends ChangeNotifier {
-  SuccessViewModel({required MockTrainService trainService}) : _trainService = trainService;
+  SuccessViewModel({required TrainRepository trainRepository}) : _trainRepository = trainRepository;
 
-  final MockTrainService _trainService;
+  final TrainRepository _trainRepository;
 
   bool _loading = false;
   bool get loading => _loading;
@@ -21,9 +21,9 @@ class SuccessViewModel extends ChangeNotifier {
     try {
       await lastTrain.charge();
 
-      final defaultOrigin = (await _trainService.getDefaultOrigin()).name;
+      final defaultOrigin = (await _trainRepository.getDefaultOrigin()).name;
       final defaultDestination =
-          (await _trainService.getDefaultDestination()).name;
+          (await _trainRepository.getDefaultDestination()).name;
 
       final origin = lastTrain.origen ?? defaultOrigin;
       final savedDestination = lastTrain.destino;

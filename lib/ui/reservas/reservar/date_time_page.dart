@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
-
-import 'package:train_away/data/services/mock_train_service.dart';
+import 'package:train_away/data/repositories/trenes/train_repository.dart';
 import 'package:train_away/ui/reservas/reservar/widgets/hour_selection.dart';
 import 'package:train_away/ui/reservas/reservar/view_models/date_time_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
@@ -15,7 +14,7 @@ class DateTimePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => DateTimeViewModel(trainService: const MockTrainService())..loadSchedules(),
+      create: (providerContext) => DateTimeViewModel(trainRepository: providerContext.read<TrainRepository>())..loadSchedules(),
       child: const DateTimePageContent(),
     );
   }

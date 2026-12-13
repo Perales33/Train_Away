@@ -116,28 +116,28 @@ class MockTrainService {
     TravelSchedule(id: '21-00', time: '21:00'),
   ];
 
-  static const defaultOriginId = 'almeria';
-  static const defaultDestinationId = 'cadiz';
-  static const defaultCategoryId = 'first';
-  static const defaultScheduleId = '07-00';
+  static const _defaultOriginId = 'almeria';
+  static const _defaultDestinationId = 'cadiz';
+  static const _defaultCategoryId = 'first';
+  static const _defaultScheduleId = '07-00';
 
   Future<Station> getDefaultOrigin() async => 
   (await getStations()).firstWhere(
-    (station) => station.id == defaultOriginId
+    (station) => station.id == _defaultOriginId
   );
 
   Future<Station> getDefaultDestination() async =>
   (await getStations()).firstWhere(
-    (station) => station.id == defaultDestinationId
+    (station) => station.id == _defaultDestinationId
   );
 
   Future<TravelCategory> getDefaultCategory() async =>
   (await getCategories()).firstWhere(
-    (category) => category.id == defaultCategoryId
+    (category) => category.id == _defaultCategoryId
   );
 
   Future<TravelSchedule> getDefaultSchedule() async =>
   (await getSchedules()).firstWhere(
-    (schedule) => schedule.id == defaultScheduleId
+    (schedule) => schedule.id == _defaultScheduleId
   );
 }

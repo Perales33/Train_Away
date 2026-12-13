@@ -3,8 +3,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_localizations/syncfusion_localizations.dart';
-import 'package:train_away/data/repositories/reservation_local_repository.dart';
-import 'package:train_away/data/repositories/reservation_repository.dart';
+import 'package:train_away/data/repositories/reservas/reservation_local_repository.dart';
+import 'package:train_away/data/repositories/reservas/reservation_offline_first_repository.dart';
+import 'package:train_away/data/repositories/reservas/reservation_repository.dart';
+import 'package:train_away/data/repositories/trenes/local_train_repository.dart';
+import 'package:train_away/data/repositories/trenes/train_repository.dart';
+import 'package:train_away/data/services/api_train_service.dart';
 import 'package:train_away/data/services/mock_train_service.dart';
 import 'package:train_away/ui/reservas/mis_reservas/mis_reservas_page.dart';
 import 'package:train_away/ui/reservas/mis_reservas/reserva_detalle_page.dart';
@@ -27,25 +31,45 @@ void main() => runApp(
   // Providers de la aplciación.
   MultiProvider(
     providers: [
-      Provider<MockTrainService>(create: (_) => const MockTrainService()),
+        // Datos de trenes        
+        Provider<TrainRepository>(
+          create: (_) => LocalTrainRepository(const MockTrainService()),
+        ),
 
-      Provider<ReservationRepository>(create: (_) => ReservationLocalRepository.instance),
+        // Fuentes para las reservas
+        Provider<ApiTrainService>(
+          create: (_) => ApiTrainService(),
+        ),
+        
+        Provider<ReservationLocalRepository>(
+          create: (_) => ReservationLocalRepository.instance,
+        ),
+        
+        Provider<ReservationOfflineFirstRepository>(
+          create: (context) => ReservationOfflineFirstRepository(
+            local: context.read<ReservationLocalRepository>(),
+            api: context.read<ApiTrainService>(),
+          ),
+        ),
+        
+        Provider<ReservationRepository>(
+          create: (context) =>
+              context.read<ReservationOfflineFirstRepository>(),
+        ),
 
-      // Proveedor de estado de la reserva.
-      ChangeNotifierProvider(create: (_) => ReservaViewModel()),
-      
-      // Proveedor de estado del último origen y destino seleccionados.
-      ChangeNotifierProvider(create: (_) => LastTrainViewModel()),
-      
-      // Proveedor de estado de las reservas en la base de datos.
-      ChangeNotifierProvider(
-        create: (context) =>
-            MisReservasViewModel(context.read<ReservationRepository>())..chargeReservas(),
-      ),
-
-      // Proveedor de estado del tema de la aplicación.
-      ChangeNotifierProvider(create: (_) => ThemeViewModel()..loadTheme()),
-    ],
+        // Estado de la aplicación
+        ChangeNotifierProvider(create: (_) => ReservaViewModel()),
+        
+        ChangeNotifierProvider(create: (_) => LastTrainViewModel()),
+        
+        ChangeNotifierProvider(
+          create: (context) =>
+              MisReservasViewModel(context.read<ReservationRepository>())
+                ..chargeReservas(),
+        ),
+        
+        ChangeNotifierProvider(create: (_) => ThemeViewModel()..loadTheme()),
+],
     child: const TrainAwayApp(),
   ),
 );
