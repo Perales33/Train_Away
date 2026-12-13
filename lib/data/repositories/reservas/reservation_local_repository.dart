@@ -23,13 +23,19 @@ class ReservationLocalRepository implements ReservationRepository{
 
     return openDatabase(
       ruta,
-      version: 2,
+      version: 3,
       onCreate: _createDatabase,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute(
             'ALTER TABLE reservas '
             'ADD COLUMN sincronizada INTEGER NOT NULL DEFAULT 1',
+          );
+        }
+
+        if (oldVersion < 3) {
+          await db.execute(
+            'ALTER TABLE reservas ADD COLUMN serverId INTEGER',
           );
         }
       },
@@ -41,6 +47,7 @@ class ReservationLocalRepository implements ReservationRepository{
     await db.execute('''
       CREATE TABLE reservas (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        serverId INTEGER,
         origen TEXT NOT NULL,
         destino TEXT NOT NULL,
         pasajeros INTEGER NOT NULL,
@@ -101,15 +108,58 @@ class ReservationLocalRepository implements ReservationRepository{
     );
   }
 
-  Future<void> markSincronizada(int id) async
+  Future<void> markSincronizada(int localId, int serverId) async
   {
     final db = await _database;
 
     await db.update(
       'reservas', 
-      {'sincronizada': 1},
+      {
+        'sincronizada': 1,
+        'serverId': serverId
+      },
       where: 'id = ?',
-      whereArgs: [id]
+      whereArgs: [localId]
     );
+  }
+
+  Future<void> saveRemotas(List<Reserva> remotas) async
+  {
+    final db = await _database;
+
+    await db.transaction((txn) async {
+      for(final remota in remotas)
+      {
+        final serverId = remota.id;
+        if(serverId == null)
+        {
+          continue;
+        }
+
+        final datos = ReservaDbDto.fromDomain(remota).toMap()..remove('id')..['serverId'] = serverId..['sincronizada'] = 1;
+
+        final existentes = await txn.query(
+          'reservas',
+          columns: ['id'],
+          where: 'serverId = ?',
+          whereArgs: [serverId],
+          limit: 1
+        );
+
+        if(existentes.isEmpty)
+        {
+          await txn.insert('reservas', datos);
+        }
+        else
+        {
+          await txn.update(
+            'reservas', 
+            datos,
+            where: 'serverId = ?',
+            whereArgs: [serverId]
+          );
+        }
+      }
+    });
   }
 }

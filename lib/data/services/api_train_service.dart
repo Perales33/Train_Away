@@ -31,7 +31,7 @@ class ApiTrainService
 
     final r = await _client.post(
       Uri.parse('$_base/todos'),
-      headers: {"Content-Type": 'aplication/json: charset=UTF-8'},
+      headers: {  'Content-Type': 'application/json; charset=UTF-8' },
       body: jsonEncode(datos)
     );
 

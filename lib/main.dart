@@ -46,10 +46,15 @@ void main() => runApp(
         ),
         
         Provider<ReservationOfflineFirstRepository>(
-          create: (context) => ReservationOfflineFirstRepository(
-            local: context.read<ReservationLocalRepository>(),
-            api: context.read<ApiTrainService>(),
-          ),
+          create: (context) {
+            final repository = ReservationOfflineFirstRepository(
+              local: context.read<ReservationLocalRepository>(),
+              api: context.read<ApiTrainService>(),
+            );
+
+            repository.pendingSincronizar();
+            return repository;
+          },
         ),
         
         Provider<ReservationRepository>(
