@@ -2,7 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:train_away/data/repositories/reservation_repository.dart';
 import 'package:train_away/domain/models/reserva.dart';
-import 'package:train_away/data/models/reserva_db_dto.dart';
+import 'package:train_away/domain/models/reserva_db_dto.dart';
 
 // Para acceder a bbdd de SQLite.
 class ReservationLocalRepository implements ReservationRepository{
