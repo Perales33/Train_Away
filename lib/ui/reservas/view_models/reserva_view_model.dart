@@ -94,7 +94,7 @@ class ReservaViewModel extends ChangeNotifier
       categoria: _categoria, 
       opciones: Map<String, bool>.from(_extras), 
       fecha: fechaSel, 
-      hora: horaSel
+      hora: horaSel,
     );
   }
 

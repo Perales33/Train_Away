@@ -21,18 +21,19 @@ class SuccessViewModel extends ChangeNotifier {
     try {
       await lastTrain.charge();
 
-      final defaultOrigin = (await _trainRepository.getDefaultOrigin()).name;
-      final defaultDestination =
-          (await _trainRepository.getDefaultDestination()).name;
+      final catalogo = await _trainRepository.getCatalogo();
+      final estaciones = catalogo.estaciones;
 
-      final origin = lastTrain.origen ?? defaultOrigin;
-      final savedDestination = lastTrain.destino;
-      final destination =
-          savedDestination != null && savedDestination != origin
-              ? savedDestination
-              : defaultDestination;
+      final defaultOrigen = estaciones.first.name;
+      final defaultDestino = estaciones[1].name;
 
-      reserva.resetReserva(origen: origin, destino: destination);
+      final origen = estaciones.any((s) => s.name == lastTrain.origen) ? lastTrain.origen! : defaultOrigen;
+      final destino = estaciones.any((s) => s.name == lastTrain.destino) && lastTrain.destino != origen ? lastTrain.destino! : defaultDestino;
+      reserva.resetReserva(origen: origen, destino: destino);
+      reserva.setCategorias(catalogo.categorias.first.name);
+      reserva.setOpciones({
+        for(final opcion in catalogo.opciones) opcion.name: false
+      });
     } finally {
       _loading = false;
       notifyListeners();

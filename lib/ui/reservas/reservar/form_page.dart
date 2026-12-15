@@ -59,7 +59,22 @@ class _FormPageContentState extends State<FormPageContent> {
 
     if(form.error != null)
     {
-      return Center(child: Text(form.error!));
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: 
+          [
+            Text(form.error!),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => context.read<FormViewModel>().loadData(
+                reserva: context.read<ReservaViewModel>(), 
+                lastTrain: context.read<LastTrainViewModel>()
+              ), 
+              child: const Text('Reintentar'))
+          ],
+        ),
+      );
     }
 
     if (form.stations.isEmpty || form.categories.isEmpty) {

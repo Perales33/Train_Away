@@ -32,31 +32,32 @@ class FormViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final results = await Future.wait([
-        _trainRepository.getStations(),
-        _trainRepository.getCategories(),
-        _trainRepository.getTravelOptions(),
-      ]);
+      final catalogo = await _trainRepository.getCatalogo();
 
-      _stations = results[0] as List<Station>;
-      _categories = results[1] as List<TravelCategory>;
-      _options = results[2] as List<TravelOption>;
+      _stations = catalogo.estaciones;
+      _categories = catalogo.categorias;
+      _options = catalogo.opciones;
+
+      if(_stations.isEmpty || _categories.isEmpty)
+      {
+        throw StateError('El catálogo no tiene los suficientes datos');
+      }
 
       await lastTrain.charge();
 
-      final defaultOrigin = (await _trainRepository.getDefaultOrigin()).name;
-      final defaultDestination =
-          (await _trainRepository.getDefaultDestination()).name;
+      final defaultOrigen = _stations.first.name;
+      final defaultDestino = _stations[1].name;
 
-      final origin = reserva.origen.isNotEmpty
-          ? reserva.origen
-          : lastTrain.origen ?? defaultOrigin;
+      final origenSaved = reserva.origen.isNotEmpty ? reserva.origen : lastTrain.origen;
+      final destinoSaved = reserva.destino.isNotEmpty ? reserva.destino : lastTrain.destino;
 
-      final destination = reserva.destino.isNotEmpty
-          ? reserva.destino
-          : lastTrain.destino ?? defaultDestination;
+      final origen = _stations.any((s) => s.name == origenSaved)
+        ? origenSaved! : defaultOrigen;
 
-      reserva.setTrayecto(origen: origin, destino: destination);
+      final destination = _stations.any((s) => s.name == destinoSaved) && destinoSaved != origen
+        ? destinoSaved! : defaultDestino;
+
+      reserva.setTrayecto(origen: origen, destino: destination);
 
       if (reserva.categoria.isEmpty && _categories.isNotEmpty) {
         reserva.setCategorias(_categories.first.name);

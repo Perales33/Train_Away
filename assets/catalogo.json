@@ -1,0 +1,52 @@
+{
+  "estaciones": [
+    {
+      "id": "MAD-N",
+      "nombre": "Estación Norte de Madrid"
+    },
+    {
+      "id": "BCN-S",
+      "nombre": "Estación Sur de Barcelona"
+    },
+    {
+      "id": "VLC-C",
+      "nombre": "Estación Central de Valencia"
+    },
+    {
+      "id": "SEV-E",
+      "nombre": "Estación Este de Sevilla"
+    },
+    {
+      "id": "ZGZ-C",
+      "nombre": "Estación Centro de Zaragoza"
+    },
+    {
+      "id": "MLG-P",
+      "nombre": "Estación del Puerto de Málaga"
+    }
+  ],
+  "categorias": [
+    {
+      "id": "1C",
+      "nombre": "1ª clase"
+    },
+    {
+      "id": "2C",
+      "nombre": "2ª clase"
+    }
+  ],
+  "opciones": [
+    {
+      "id": "EQUIPAJE",
+      "nombre": "Con equipaje"
+    },
+    {
+      "id": "RESTAURANTE",
+      "nombre": "Con servicio de restaurante"
+    },
+    {
+      "id": "COCHE_CAMA",
+      "nombre": "Coche cama"
+    }
+  ]
+}

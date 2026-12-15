@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 // Clase que representa una reserva.
 class Reserva {
   // Constructor de la clase.
@@ -20,6 +22,38 @@ class Reserva {
   final Map<String, bool> opciones;
   final DateTime fecha;
   final String hora;
+
+  // Método que convierte la reserva en un mapa, para su almacenamiento o recuperación desde la API con JSON.
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'origen': origen,
+    'destino': destino,
+    'pasajeros': pasajeros,
+    'categoria': categoria,
+    'opciones': jsonEncode(opciones),
+    'fecha': fecha.toIso8601String(),
+    'hora': hora,
+  };
+
+  // Método que crea la reserva a partir del mapa, para su almacenamiento o recuperación desde la API con JSON.
+  factory Reserva.fromMap(Map<String, Object?> map) {
+    final opcionesJson = map['opciones'] as String? ?? '{}';
+    final opcionesDecoded = jsonDecode(opcionesJson) as Map<String, dynamic>;
+
+    return Reserva(
+      id: map['id'] as int?,
+      origen: map['origen'] as String,
+      destino: map['destino'] as String,
+      pasajeros: map['pasajeros'] as int,
+      categoria: map['categoria'] as String,
+      opciones: opcionesDecoded.map(
+        (key, value) => MapEntry(key, value as bool),
+      ),
+      fecha: DateTime.parse(map['fecha'] as String),
+      hora: map['hora'] as String,
+    );
+  }
+
 
   // Conversión del mes de la reserva a un formato legible para el usuario.
   String get formatDate {
