@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:train_away/data/repositories/ofertas/oferts_repository.dart';
 import 'package:train_away/domain/models/oferta.dart';
@@ -16,12 +15,12 @@ class MoreCheapViewModel extends ChangeNotifier{
   String? _destino;
   DateTime? _mes;
 
-  int _recive = 0;  
+  int _received = 0;
   bool _loading = false;
   bool _finalized = false;
   String? _error;
 
-  int get recive => _recive;
+  int get received => _received;
   bool get loading => _loading;
   bool get finalized => _finalized;
   String? get error => _error;
@@ -41,7 +40,8 @@ class MoreCheapViewModel extends ChangeNotifier{
     _origen = origen;
     _destino = destino;
     _mes = DateTime(mes.year, mes.month);
-    _recive = 0;
+    _bestOferts.clear();
+    _received = 0;
     _loading = true;
     _finalized = false;
     _error = null;
@@ -51,7 +51,7 @@ class MoreCheapViewModel extends ChangeNotifier{
     final count = _repository.ofertas().transform(
       StreamTransformer<Oferta, Oferta>.fromHandlers(
         handleData: (oferta, sink) {
-          _recive++;
+          _received++;
           notifyListeners();
           sink.add(oferta);
         },
@@ -82,7 +82,7 @@ class MoreCheapViewModel extends ChangeNotifier{
     ). listen(
       _procesar,
       onError: (_) {
-        _error = 'No se pudieron cargar las ofertas. Intentar de nuevo';
+        _error = 'No se pudieron cargar las ofertas. Inténtalo de nuevo.';
         _loading = false;
         notifyListeners();
       },

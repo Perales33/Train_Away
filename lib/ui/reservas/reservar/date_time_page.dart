@@ -55,7 +55,11 @@ class DateTimePageContent extends StatelessWidget {
 
       reserva.setFecha(oferta.fecha);
       reserva.setPrecio(oferta.precio);
-      reserva.setHora(dateTime.defaultHour);
+
+      // Conservamos la hora que el usuario ya hubiera elegido.
+      if (reserva.hora == null && dateTime.defaultHour != null) {
+        reserva.setHora(dateTime.defaultHour);
+      }
     } catch (_) {
       if(!context.mounted) return;
 

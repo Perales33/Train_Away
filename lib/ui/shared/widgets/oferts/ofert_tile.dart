@@ -2,16 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:train_away/domain/models/oferta.dart';
 import 'package:go_router/go_router.dart';
 
-class OfertTile extends StatelessWidget{
-  const OfertTile({required this.oferta});
+class OfertTile extends StatelessWidget {
+  const OfertTile({required this.oferta, super.key});
 
   final Oferta oferta;
+
+  String get _precio =>
+      '${oferta.precio.toStringAsFixed(2).replaceAll('.', ',')} € por persona';
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      leading: CircleAvatar(child: Text('${oferta.fecha.day}')),
       title: Text('${oferta.fecha.day}/${oferta.fecha.month}/${oferta.fecha.year}'),
-      subtitle: Text('${oferta.precio.toStringAsFixed(2)} € por persona'),
+      subtitle: Text(_precio),
+      trailing: const Icon(Icons.chevron_right),
       onTap: () => context.pop(oferta),
     );
   }
