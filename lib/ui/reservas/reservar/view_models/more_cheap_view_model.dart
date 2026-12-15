@@ -16,7 +16,6 @@ class MoreCheapViewModel extends ChangeNotifier{
   String? _destino;
   DateTime? _mes;
 
-
   int _recive = 0;  
   bool _loading = false;
   bool _finalized = false;

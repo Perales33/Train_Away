@@ -38,9 +38,6 @@ class _MoreCheapContent extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          Center(
-            child: Text('Buscador de tickets'),
-          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(

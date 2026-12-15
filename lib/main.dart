@@ -5,10 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:syncfusion_localizations/syncfusion_localizations.dart';
 
 import 'package:train_away/data/repositories/ofertas/oferts_repository.dart';
-import 'package:train_away/data/repositories/ofertas/remote_oferts_repository.dart';
 import 'package:train_away/data/repositories/reservas/reservation_local_repository.dart';
 import 'package:train_away/data/repositories/reservas/reservation_repository.dart';
-import 'package:train_away/data/repositories/trenes/remote_train_repository.dart';
 import 'package:train_away/data/repositories/trenes/train_repository.dart';
 import 'package:train_away/data/services/api_service.dart';
 import 'package:train_away/data/services/mock_train_service.dart';
@@ -32,6 +30,10 @@ import 'package:train_away/core/theme/app_theme.dart';
 // Servicio simulado
 // import 'package:train_away/data/repositories/ofertas/local_ofertas_repository.dart';
 // import 'package:train_away/data/repositories/trenes/local_train_repository.dart';
+
+// Servicio remoto
+import 'package:train_away/data/repositories/trenes/remote_train_repository.dart';
+import 'package:train_away/data/repositories/ofertas/remote_oferts_repository.dart';
 
 
 // Inicia la aplicación Train Away.
@@ -62,15 +64,16 @@ void main() => runApp(
           ),
 
           // Servicio simulado.
-          //create: (_) => LocalTrainRepository(const MockTrainService()),
+          // create: (_) => LocalTrainRepository(const MockTrainService()),
         ),
         
         // Ofertas
         Provider<OfertsRepository>(
+          // Servidor remoto.
           create: (context) => RemoteOfertsRepository(context.read<ApiService>()),
 
           // Servicio simulado.
-          //create: (context) => LocalOfertsRepository(context.read<TrainRepository>())
+          // create: (context) => LocalOfertsRepository(context.read<TrainRepository>())
         ),
 
 
