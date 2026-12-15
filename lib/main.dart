@@ -38,7 +38,7 @@ import 'package:train_away/data/repositories/ofertas/remote_oferts_repository.da
 
 // Inicia la aplicación Train Away.
 void main() => runApp(
-  // Providers de la aplciación.
+  // Providers de la aplicación.
   MultiProvider(
     providers: [
         // Servicio API

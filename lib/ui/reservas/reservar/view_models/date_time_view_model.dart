@@ -4,7 +4,7 @@ import 'package:train_away/domain/models/travel_schedule.dart';
 
 
 class DateTimeViewModel extends ChangeNotifier {
-  DateTimeViewModel({required TrainRepository trainRepository}) : _trainRepository = trainRepository;
+  DateTimeViewModel({required this._trainRepository});
 
   final TrainRepository _trainRepository;
 

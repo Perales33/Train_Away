@@ -7,7 +7,7 @@ import 'package:train_away/ui/reservas/view_models/last_train_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
 
 class FormViewModel extends ChangeNotifier {
-  FormViewModel({required TrainRepository trainRepository}) : _trainRepository = trainRepository;
+  FormViewModel({required this._trainRepository});
 
   final TrainRepository _trainRepository;
 
@@ -38,7 +38,7 @@ class FormViewModel extends ChangeNotifier {
       _categories = catalogo.categorias;
       _options = catalogo.opciones;
 
-      if(_stations.isEmpty || _categories.isEmpty)
+      if(_stations.length < 2 || _categories.isEmpty)
       {
         throw StateError('El catálogo no tiene los suficientes datos');
       }

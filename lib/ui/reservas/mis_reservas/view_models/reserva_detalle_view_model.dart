@@ -3,7 +3,7 @@ import 'package:train_away/data/repositories/reservas/reservation_repository.dar
 import 'package:train_away/domain/models/reserva.dart';
 
 class ReservaDetalleViewModel extends ChangeNotifier {
-  ReservaDetalleViewModel({required ReservationRepository repository}) : _repository = repository;
+  ReservaDetalleViewModel({required this._repository});
 
   final ReservationRepository _repository;
 

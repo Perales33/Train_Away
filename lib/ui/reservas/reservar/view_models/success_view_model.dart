@@ -4,7 +4,7 @@ import 'package:train_away/ui/reservas/view_models/last_train_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
 
 class SuccessViewModel extends ChangeNotifier {
-  SuccessViewModel({required TrainRepository trainRepository}) : _trainRepository = trainRepository;
+  SuccessViewModel({required this._trainRepository});
 
   final TrainRepository _trainRepository;
 
