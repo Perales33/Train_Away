@@ -47,6 +47,7 @@ class MisReservasViewModel extends ChangeNotifier {
       opciones: reserva.opciones,
       fecha: reserva.fecha,
       hora: reserva.hora,
+      precio: reserva.precio
     );
 
     _reservas = [savedReserva, ..._reservas];

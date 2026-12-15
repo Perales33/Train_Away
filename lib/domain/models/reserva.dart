@@ -12,6 +12,7 @@ class Reserva {
     required this.opciones,
     required this.fecha,
     required this.hora,
+    required this.precio
   });
 
   final int? id;
@@ -22,6 +23,7 @@ class Reserva {
   final Map<String, bool> opciones;
   final DateTime fecha;
   final String hora;
+  final double? precio;
 
   // Método que convierte la reserva en un mapa, para su almacenamiento o recuperación desde la API con JSON.
   Map<String, Object?> toMap() => {
@@ -33,6 +35,7 @@ class Reserva {
     'opciones': jsonEncode(opciones),
     'fecha': fecha.toIso8601String(),
     'hora': hora,
+    'precio': precio
   };
 
   // Método que crea la reserva a partir del mapa, para su almacenamiento o recuperación desde la API con JSON.
@@ -51,6 +54,7 @@ class Reserva {
       ),
       fecha: DateTime.parse(map['fecha'] as String),
       hora: map['hora'] as String,
+      precio: (map['precio'] as num?)?.toDouble()
     );
   }
 

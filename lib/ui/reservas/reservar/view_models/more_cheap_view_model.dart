@@ -55,7 +55,10 @@ class MoreCheapViewModel extends ChangeNotifier{
           _recive++;
           notifyListeners();
           sink.add(oferta);
-        } 
+        },
+        handleDone: (sink) {
+          sink.close();
+        }, 
       )
     );
 

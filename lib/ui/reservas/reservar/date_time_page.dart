@@ -8,6 +8,7 @@ import 'package:train_away/ui/reservas/reservar/widgets/hour_selection.dart';
 import 'package:train_away/ui/reservas/reservar/view_models/date_time_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
 import 'package:train_away/ui/shared/widgets/buttons/bottom_button.dart';
+import 'package:train_away/domain/models/oferta.dart';
 
 class DateTimePage extends StatelessWidget {
   const DateTimePage({super.key});
@@ -41,7 +42,7 @@ class DateTimePageContent extends StatelessWidget {
       final origen = catalogo.estaciones.firstWhere((station) => station.name == reserva.origen);
       final destino = catalogo.estaciones.firstWhere((station) => station.name == reserva.destino);
 
-      final fecha = await context.push<DateTime>(
+      final Oferta? oferta = await context.push<Oferta>(
         '/reservar/fecha/mas-baratos',
         extra: BusquedaOfertasArgs(
           origen: origen.id, 
@@ -50,9 +51,10 @@ class DateTimePageContent extends StatelessWidget {
         )
       );
 
-      if(!context.mounted || fecha == null) return;
+      if(!context.mounted || oferta == null) return;
 
-      reserva.setFecha(fecha);
+      reserva.setFecha(oferta.fecha);
+      reserva.setPrecio(oferta.precio);
       reserva.setHora(dateTime.defaultHour);
     } catch (_) {
       if(!context.mounted) return;

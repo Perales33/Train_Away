@@ -22,8 +22,13 @@ class ReservationLocalRepository implements ReservationRepository{
 
     return openDatabase(
       ruta,
-      version: 1,
+      version: 2,
       onCreate: _createDatabase,
+      onUpgrade:(db, oldVersion, newVersion) async {
+        if(oldVersion < 2) {
+          await db.execute('ALTER TABLE reservas ADD COLUMN precio REAL');
+        }
+      },
     );
   }
 
@@ -39,6 +44,7 @@ class ReservationLocalRepository implements ReservationRepository{
         opciones TEXT NOT NULL,
         fecha TEXT NOT NULL,
         hora TEXT NOT NULL,
+        precio REAL
       )
     ''');
   }

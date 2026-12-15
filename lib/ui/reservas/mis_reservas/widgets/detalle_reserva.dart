@@ -99,6 +99,11 @@ class DetalleReserva extends StatelessWidget {
                         value: '${entry.value ? 'Con' : 'Sin'} ${entry.key}',
                       ),
                     ),
+                  if(reserva.precio != null)
+                        InfoTile(
+                          label: 'Precio por persona',
+                          value: '${reserva.precio!.toStringAsFixed(2)} €',
+                        )
                 ],
               ),
             ),

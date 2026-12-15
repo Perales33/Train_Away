@@ -38,6 +38,9 @@ class _MoreCheapContent extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
+          Center(
+            child: Text('Buscador de tickets'),
+          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
@@ -58,6 +61,12 @@ class _MoreCheapContent extends StatelessWidget {
               child: const Text('Reintentar')
             )
           ]
+          else if (vm.loading && vm.ranking.isEmpty)
+            const Expanded(
+              child: Center(
+                child: CircularProgressIndicator(),
+              )
+            )
           else if(vm.finalized && vm.ranking.isEmpty)
             const Text('No hay ofertas para este trayecto y mes.')
           else

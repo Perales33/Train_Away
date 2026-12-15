@@ -14,6 +14,7 @@ class ReservaViewModel extends ChangeNotifier
   Map<String, bool> _extras = {};
   DateTime? _fecha;
   String? _hora;
+  double? _precio;
 
   // Getters para el acceso a los datos.
   String get origen => _origen;
@@ -23,6 +24,7 @@ class ReservaViewModel extends ChangeNotifier
   Map<String, bool> get opciones => Map.unmodifiable(_extras);
   DateTime? get fecha => _fecha;
   String? get hora => _hora;
+  double? get precio => _precio;
 
   // Setters para actualizar datos y notificar de los cambios.
   void setTrayecto({
@@ -69,11 +71,18 @@ class ReservaViewModel extends ChangeNotifier
 
   void setFecha(DateTime? fecha) {
     _fecha = fecha;
+    _precio = null;
     notifyListeners();
   } 
 
   void setHora(String? hora) {
     _hora = hora;
+    notifyListeners();
+  }
+
+  void setPrecio(double? precio)
+  {
+    _precio = precio;
     notifyListeners();
   }
 
@@ -95,6 +104,7 @@ class ReservaViewModel extends ChangeNotifier
       opciones: Map<String, bool>.from(_extras), 
       fecha: fechaSel, 
       hora: horaSel,
+      precio: _precio
     );
   }
 
@@ -110,6 +120,7 @@ class ReservaViewModel extends ChangeNotifier
     _extras = { for (final nombre in _extras.keys) nombre: false };
     _fecha = null;
     _hora = null;
+    _precio = null;
     notifyListeners();
   }
 }

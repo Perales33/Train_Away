@@ -12,7 +12,7 @@ class OfertTile extends StatelessWidget{
     return ListTile(
       title: Text('${oferta.fecha.day}/${oferta.fecha.month}/${oferta.fecha.year}'),
       subtitle: Text('${oferta.precio.toStringAsFixed(2)} € por persona'),
-      onTap: () => context.pop(oferta.fecha),
+      onTap: () => context.pop(oferta),
     );
   }
 }

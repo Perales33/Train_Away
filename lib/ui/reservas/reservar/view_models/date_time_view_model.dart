@@ -30,7 +30,6 @@ class DateTimeViewModel extends ChangeNotifier {
     }
 
     _visibleMonth = mes;
-    notifyListeners();
   }
 
   Future<void> loadSchedules() async {
