@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
 // Paleta de colores compartidos por los componentes de la aplicación.
 abstract final class AppColors {

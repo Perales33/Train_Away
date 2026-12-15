@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Widget de diálogo que solicita confirmar o cancelar la reserva.
 class ConfirmationDialog extends StatelessWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Widget reutilizable para los campos desplegables de los formularios
 // (Origen, Destino, Clase, Personas, Horarios).

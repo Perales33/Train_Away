@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Widget que muestra el nombre o la descripción de un campo del formulario.
 class FormFieldLabel extends StatelessWidget {

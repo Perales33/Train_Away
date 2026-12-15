@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:train_away/ui/shared/widgets/forms/form_field_label.dart';
 
 class FormSelectField extends StatelessWidget {

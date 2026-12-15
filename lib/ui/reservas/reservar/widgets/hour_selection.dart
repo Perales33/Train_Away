@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:train_away/ui/shared/widgets/forms/form_dropdown.dart';
 
 // Widget que permite elegir la hora de salida entre las horas disponibles.

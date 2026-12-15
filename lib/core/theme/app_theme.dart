@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:train_away/core/theme/app_colors.dart';
 
 // Definición de la clase para el tema de la aplicación, siendo claro y oscuro.
