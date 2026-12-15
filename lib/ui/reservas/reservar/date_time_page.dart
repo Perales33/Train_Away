@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:train_away/data/repositories/trenes/train_repository.dart';
+import 'package:train_away/domain/models/busqueda_ofertas_args.dart';
 import 'package:train_away/ui/reservas/reservar/widgets/hour_selection.dart';
 import 'package:train_away/ui/reservas/reservar/view_models/date_time_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
@@ -24,9 +25,45 @@ class DateTimePageContent extends StatelessWidget {
   const DateTimePageContent({super.key});
 
   static final DateTime _now = DateTime.now();
-  static final DateTime _firstDay = DateTime(_now.year, _now.month, 1);
-  static final DateTime _lastDay = DateTime(_now.year, _now.month + 1, 0);
+  static final DateTime _firstDay = DateTime(_now.year, _now.month, _now.day);
+  static final DateTime _lastDay = DateTime(_now.year + 2, 12, 31);
 
+  Future<void> _openCheapDays(
+    BuildContext context,
+    ReservaViewModel reserva,
+    DateTimeViewModel dateTime
+  ) async {
+    try {
+      final catalogo = await context.read<TrainRepository>().getCatalogo();
+
+      if(!context.mounted) return;
+
+      final origen = catalogo.estaciones.firstWhere((station) => station.name == reserva.origen);
+      final destino = catalogo.estaciones.firstWhere((station) => station.name == reserva.destino);
+
+      final fecha = await context.push<DateTime>(
+        '/reservar/fecha/mas-baratos',
+        extra: BusquedaOfertasArgs(
+          origen: origen.id, 
+          destino: destino.id, 
+          mes: dateTime.visibleMonth
+        )
+      );
+
+      if(!context.mounted || fecha == null) return;
+
+      reserva.setFecha(fecha);
+      reserva.setHora(dateTime.defaultHour);
+    } catch (_) {
+      if(!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudieron abrir las ofertas'))
+      );
+    }
+    
+  }
+  
   void _confirmSelection(BuildContext context, ReservaViewModel reserva) {
     if (reserva.fecha == null || reserva.hora == null) return;
     context.push('/reservar/confirmacion');
@@ -90,6 +127,7 @@ class DateTimePageContent extends StatelessWidget {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(20),
                             child: SfDateRangePicker(
+                              key: ValueKey(selectedDate),
                               initialSelectedDate: selectedDate,
                               selectionMode:
                                   DateRangePickerSelectionMode.single,
@@ -106,6 +144,13 @@ class DateTimePageContent extends StatelessWidget {
                                 if (args.value is DateTime) {
                                   reserva.setFecha(args.value as DateTime);
                                   reserva.setHora(dateTime.defaultHour);
+                                }
+                              },
+                              onViewChanged: (args) {
+                                final fechaVisible = args.visibleDateRange.startDate;
+                                if(fechaVisible != null)
+                                {
+                                  dateTime.setVisibleMonth(fechaVisible);
                                 }
                               },
                               monthViewSettings:
@@ -164,6 +209,11 @@ class DateTimePageContent extends StatelessWidget {
                                       onChanged: reserva.setHora,
                                     ),
                   ),
+                  TextButton.icon(
+                    onPressed: () => _openCheapDays(context, reserva, dateTime),
+                    icon: const Icon(Icons.savings_outlined),
+                    label: const Text('Días más baratos') 
+                  )
                 ],
               ),
             ),

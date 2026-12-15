@@ -10,14 +10,28 @@ class DateTimeViewModel extends ChangeNotifier {
 
   List<TravelSchedule> _schedules = [];
   TravelSchedule? _defaultSchedule;
+  DateTime _visibleMonth = DateTime.now();
   bool _loading = false;
   String? _error;
 
   List<TravelSchedule> get schedules => List.unmodifiable(_schedules);
+  DateTime get visibleMonth => _visibleMonth;
   bool get loading => _loading;
   String? get error => _error;
 
   String? get defaultHour => _defaultSchedule?.time;
+
+  void setVisibleMonth(DateTime fecha) {
+    final mes = DateTime(fecha.year, fecha.month);
+
+    if(_visibleMonth.year == mes.year && _visibleMonth.month == mes.month)
+    {
+      return;
+    }
+
+    _visibleMonth = mes;
+    notifyListeners();
+  }
 
   Future<void> loadSchedules() async {
     _loading = true;

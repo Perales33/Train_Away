@@ -3,16 +3,19 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_localizations/syncfusion_localizations.dart';
+
+import 'package:train_away/data/repositories/ofertas/oferts_repository.dart';
+import 'package:train_away/data/repositories/ofertas/remote_oferts_repository.dart';
 import 'package:train_away/data/repositories/reservas/reservation_local_repository.dart';
 import 'package:train_away/data/repositories/reservas/reservation_repository.dart';
-// import 'package:train_away/data/repositories/trenes/local_train_repository.dart';
 import 'package:train_away/data/repositories/trenes/remote_train_repository.dart';
 import 'package:train_away/data/repositories/trenes/train_repository.dart';
-import 'package:train_away/data/services/api_catalogo_service.dart';
+import 'package:train_away/data/services/api_service.dart';
 import 'package:train_away/data/services/mock_train_service.dart';
 import 'package:train_away/ui/reservas/mis_reservas/mis_reservas_page.dart';
 import 'package:train_away/ui/reservas/mis_reservas/reserva_detalle_page.dart';
-
+import 'package:train_away/ui/reservas/reservar/more_cheap_page.dart';
+import 'package:train_away/domain/models/busqueda_ofertas_args.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
 import 'package:train_away/ui/reservas/reservar/date_time_page.dart';
 import 'package:train_away/ui/reservas/reservar/reservation_confirmed_page.dart';
@@ -26,35 +29,50 @@ import 'package:train_away/ui/shared/widgets/navegation/bottom_nav_bar.dart';
 import 'package:train_away/ui/shared/widgets/navegation/top_banner.dart';
 import 'package:train_away/core/theme/app_theme.dart';
 
+// Servicio simulado
+// import 'package:train_away/data/repositories/ofertas/local_ofertas_repository.dart';
+// import 'package:train_away/data/repositories/trenes/local_train_repository.dart';
+
+
 // Inicia la aplicación Train Away.
 void main() => runApp(
   // Providers de la aplciación.
   MultiProvider(
     providers: [
-        // Fuentes para las reservas
-        Provider<ApiTrainService>(
-          create: (_) => ApiTrainService(),
+        // Servicio API
+        Provider<ApiService>(
+          create: (_) => ApiService(),
         ),
-        
+
+        // Reservas locales y su interfaz
         Provider<ReservationLocalRepository>(
           create: (_) => ReservationLocalRepository.instance,
         ),
-        
+
         Provider<ReservationRepository>(
           create: (context) => context.read<ReservationLocalRepository>() 
         ),
-
-        // Datos de trenes        
+        
+        // Catálogo y horarios
         Provider<TrainRepository>(
           // Servicio con API.
           create: (context) => RemoteTrainRepository(
-            api: context.read<ApiTrainService>(), 
+            api: context.read<ApiService>(), 
             horarios: const MockTrainService()
           ),
 
           // Servicio simulado.
           //create: (_) => LocalTrainRepository(const MockTrainService()),
         ),
+        
+        // Ofertas
+        Provider<OfertsRepository>(
+          create: (context) => RemoteOfertsRepository(context.read<ApiService>()),
+
+          // Servicio simulado.
+          //create: (context) => LocalOfertsRepository(context.read<TrainRepository>())
+        ),
+
 
         // Estado de la aplicación
         ChangeNotifierProvider(
@@ -107,7 +125,13 @@ final _router = GoRouter(
           routes: [
             GoRoute(
               path: 'fecha', 
-              builder: (context, state) => DateTimePage()
+              builder: (context, state) => DateTimePage(),
+              routes: [
+                GoRoute(
+                  path: 'mas-baratos',
+                  builder: (context, state) => MoreCheapPage(args: state.extra! as BusquedaOfertasArgs),
+                )
+              ]
             ),
             GoRoute(
               path: 'confirmacion',

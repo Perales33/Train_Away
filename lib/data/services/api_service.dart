@@ -4,9 +4,9 @@ import 'package:train_away/domain/models/oferta.dart';
 import 'package:http/http.dart' as http;
 import 'package:train_away/domain/models/catalogo.dart';
 
-class ApiTrainService 
+class ApiService 
 {
-  ApiTrainService({ http.Client? client}) : _client = client ?? http.Client();
+  ApiService({ http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
   static const _base = 'https://mazarredos.com/cursos/train_away';
@@ -25,7 +25,7 @@ class ApiTrainService
     return Catalogo.fromJson(json);
   }
 
-  Future<List<Oferta>> getOfertas(Oferta oferta) async
+  Future<List<Oferta>> getOfertas() async
   {
     final r = await _client.get(Uri.parse('$_base/ofertas.json')).timeout(const Duration(seconds: 10));
 
