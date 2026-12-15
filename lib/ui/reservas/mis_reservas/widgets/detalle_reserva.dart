@@ -102,7 +102,8 @@ class DetalleReserva extends StatelessWidget {
                   if(reserva.precio != null)
                         InfoTile(
                           label: 'Precio por persona',
-                          value: '${reserva.precio!.toStringAsFixed(2)} €',
+                          value:
+                              '${reserva.precio!.toStringAsFixed(2).replaceAll('.', ',')} €',
                         )
                 ],
               ),

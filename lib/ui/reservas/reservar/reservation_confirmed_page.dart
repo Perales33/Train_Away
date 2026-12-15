@@ -34,8 +34,10 @@ class ReservationConfirmedContent extends StatelessWidget {
 
     if (!context.mounted) return;
 
-    if(!confirmar!)
-    {
+    // Si se cierra el diálogo sin elegir, permanecemos en el resumen.
+    if (confirmar == null) return;
+
+    if (!confirmar) {
       context.go('/reservar');
       return;
     }
@@ -162,7 +164,8 @@ class ReservationConfirmedContent extends StatelessWidget {
                       if(reserva.precio != null)
                         InfoTile(
                           label: 'Precio por persona',
-                          value: '${reserva.precio!.toStringAsFixed(2)} €',
+                          value:
+                              '${reserva.precio!.toStringAsFixed(2).replaceAll('.', ',')} €',
                         )
                     ],
                   ),
@@ -172,7 +175,7 @@ class ReservationConfirmedContent extends StatelessWidget {
           ),
           AppBottomButton(
             label: confirmacion.guardando ? 'Guardando...' : 'Confirmar',
-            onPressed: () => _confirmReserva(context),
+            onPressed: confirmacion.guardando ? null : () => _confirmReserva(context),
           ),
         ],
       ),

@@ -10,7 +10,7 @@ class AppBottomButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool outlined;
 
   // Construye el contenedor inferior y el estilo de botón solicitado.
