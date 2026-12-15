@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import 'package:train_away/ui/reservas/reservar/confirmation_dialog.dart';
+import 'package:train_away/ui/reservas/reservar/pages/confirmation_dialog.dart';
 import 'package:train_away/ui/reservas/reservar/view_models/reservation_confirmed_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/mis_reservas_view_model.dart';
