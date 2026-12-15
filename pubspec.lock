@@ -510,26 +510,26 @@ packages:
     dependency: transitive
     description:
       name: syncfusion_flutter_core
-      sha256: "8134debe4523ef329e4e62f9167d1853b2af4779219e7bb1dc03cf3a26ac571f"
+      sha256: "729dae30962f9fe83711d6dbd270281876fa90cc2df1f6ec3218279599e22aec"
       url: "https://pub.dev"
     source: hosted
-    version: "35.1.43"
+    version: "35.2.17"
   syncfusion_flutter_datepicker:
     dependency: "direct main"
     description:
       name: syncfusion_flutter_datepicker
-      sha256: "68eb960059d507f9a11ce5dbec25c8c4f0697fc9bad6bf5e07b658a8bb31bf90"
+      sha256: "168f04bdf817fe49514b6b196e7074e753ce9392967b624c07c58034f8c0e99b"
       url: "https://pub.dev"
     source: hosted
-    version: "35.1.43"
+    version: "35.2.17"
   syncfusion_localizations:
     dependency: "direct main"
     description:
       name: syncfusion_localizations
-      sha256: "8132895833eea10443a8cba5d62958e72f689ae8ee2067d9c81bbbed93db3970"
+      sha256: c97bb556d1903f8db7a7a37b87cfb5e7b298af0e5736f67626a0c3312bbcf583
       url: "https://pub.dev"
     source: hosted
-    version: "35.1.43"
+    version: "35.2.17"
   synchronized:
     dependency: transitive
     description:
