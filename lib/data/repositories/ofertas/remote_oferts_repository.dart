@@ -12,7 +12,7 @@ class RemoteOfertsRepository implements OfertsRepository{
 
   @override
   Stream<Oferta> ofertas() async* {
-    final lista = await _api.getOfertas()..shuffle(_random);
+    final lista = (await _api.getOfertas())..shuffle(_random);
 
     for(final oferta in lista) {
       yield oferta;

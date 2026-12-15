@@ -15,6 +15,9 @@ class LocalOfertsRepository implements OfertsRepository{
     final catalogo = await _trains.getCatalogo();
     final estaciones = catalogo.estaciones;
 
+    // Sin al menos dos estaciones no hay trayectos posibles.
+    if (estaciones.length < 2) return;
+
     for(var i = 0; i < 50; i++) {
       final origen = estaciones[_random.nextInt(estaciones.length)];
       var destino = estaciones[_random.nextInt(estaciones.length)];

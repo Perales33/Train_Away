@@ -6,15 +6,18 @@ import 'package:train_away/domain/models/travel_schedule.dart';
 
 class RemoteTrainRepository implements TrainRepository {
   RemoteTrainRepository({
-    required ApiService api,
-    required MockTrainService horarios,
-  })  : _api = api, _horarios = horarios;
+    required this._api,
+    required this._horarios,
+  });
 
   final ApiService _api;
   final MockTrainService _horarios;
 
+  // Evita descargar el catálogo otra vez al volver al formulario o desde las ofertas.
+  Catalogo? _cache;
+
   @override
-  Future<Catalogo> getCatalogo() => _api.getCatalogo();
+  Future<Catalogo> getCatalogo() async => _cache ??= await _api.getCatalogo();
 
   @override
   Future<List<TravelSchedule>> getSchedules() =>

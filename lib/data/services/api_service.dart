@@ -9,7 +9,7 @@ class ApiService
   ApiService({ http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
-  static const _base = 'https://mazarredos.com/cursos/train_away/';
+  static const _base = 'https://mazarredos.com/cursos/train_away';
 
   Future<Catalogo> getCatalogo() async 
   {
