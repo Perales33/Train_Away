@@ -163,23 +163,43 @@ lib/
     └── navegation/              # AppBanner y BottomNavBar
 ```
 
+## Versión de Flutter (fvm)
+
+El proyecto está fijado a **Flutter 3.50.2** con [fvm](https://fvm.app/). La versión se
+declara en `.fvmrc` y la carpeta `.fvm/` está ignorada en Git.
+
+```bash
+dart pub global activate fvm
+fvm install 3.50.2
+fvm use 3.50.2
+fvm flutter pub get
+```
+
+A partir de ahí, antepón `fvm` a cualquier comando de Flutter:
+
+```bash
+fvm flutter analyze
+fvm flutter run
+fvm flutter build apk --release
+```
+
 ## Requisitos
 
-- Flutter instalado y configurado (`flutter doctor`).
+- Flutter 3.50.2 gestionado con fvm (`fvm flutter doctor`).
 - Un emulador Android o un dispositivo físico. `sqflite` no está disponible en Flutter web.
 
 ## Ejecutar
 
 ```bash
-flutter pub get
-flutter run
+fvm flutter pub get
+fvm flutter run
 ```
 
 Para elegir un dispositivo:
 
 ```bash
-flutter devices
-flutter run -d <device>
+fvm flutter devices
+fvm flutter run -d <device>
 ```
 
 ## Comprobaciones
