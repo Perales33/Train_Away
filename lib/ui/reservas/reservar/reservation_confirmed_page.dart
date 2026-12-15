@@ -158,9 +158,10 @@ class ReservationConfirmedContent extends StatelessWidget {
                       ...reserva.opciones.entries.map(
                         (entry) => ValueBox(
                           colors: colors,
-                          value: '${entry.value ? 'Con' : 'Sin'} ${entry.key}',
+                          value: entry.key,
+                          isSelected: entry.value,
                         ),
-                      ),
+                        ),
                       if(reserva.precio != null)
                         InfoTile(
                           label: 'Precio por persona',

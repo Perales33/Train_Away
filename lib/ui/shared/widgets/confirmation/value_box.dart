@@ -1,36 +1,55 @@
 import 'package:material_ui/material_ui.dart';
 
-class ValueBox extends StatelessWidget
-{
-  const ValueBox ({
+class ValueBox extends StatelessWidget {
+  const ValueBox({
     required this.colors,
     required this.value,
-    super.key
+    this.isSelected,
+    super.key,
   });
 
   final ColorScheme colors;
   final String value;
+  final bool? isSelected;
 
-  // Presenta una etiqueta junto al valor correspondiente.
   @override
-  Widget build(BuildContext context)
-  {
+  Widget build(BuildContext context) {
+    final selected = isSelected;
+
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      margin: EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      margin: const EdgeInsets.only(bottom: 7),
       decoration: BoxDecoration(
         color: colors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
-        value,
-        style: TextStyle(
-          color: colors.onSurface,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      child: selected == null
+          ? Text(
+              value,
+              style: TextStyle(
+                color: colors.onSurface,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+              ),
+            )
+          : Row(
+              children: [
+                Icon(
+                  selected ? Icons.check : Icons.close,
+                  color: colors.onSurface,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  value,
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
