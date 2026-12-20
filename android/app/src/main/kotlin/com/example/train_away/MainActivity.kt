@@ -1,4 +1,4 @@
-package com.example.train_away
+package com.trainaway.grupo7
 
 import io.flutter.embedding.android.FlutterActivity
 
