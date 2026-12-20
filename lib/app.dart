@@ -15,14 +15,16 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeMode = context.watch<ThemeViewModel>().themeMode;
+    final router = crearRouter();
+    
     return MaterialApp.router(
       title: 'Train Away',
       debugShowCheckedModeBanner: false,
 
       // Configuración del enrutador de la aplicación.
-      routerDelegate: crearRouter().routerDelegate,
-      routeInformationProvider: crearRouter().routeInformationProvider,
-      routeInformationParser: crearRouter().routeInformationParser,
+      routerDelegate: router.routerDelegate,
+      routeInformationProvider: router.routeInformationProvider,
+      routeInformationParser: router.routeInformationParser,
 
       // Configuración de la localización de la aplicación.
       supportedLocales: const [Locale('en'), Locale('es')],
