@@ -213,7 +213,7 @@ Las capturas de la carpeta [`docs/capturas`](docs/capturas) se generaron con los
 simulados y datos de ejemplo:
 
 | | | |
-|---|---|---|
+|:---:|:---:|:---:|
 | **Formulario**<br><img src="docs/capturas/01_formulario.png" alt="Formulario" width="200"> | **Fecha y hora**<br><img src="docs/capturas/02_fecha_hora.png" alt="Fecha y hora" width="200"> | **Ofertas: buscando**<br><img src="docs/capturas/03_ofertas_buscando.png" alt="Ofertas buscando" width="200"> |
 | **Ofertas: finalizada**<br><img src="docs/capturas/04_ofertas_resultados.png" alt="Ofertas finalizada" width="200"> | **Ofertas: sin resultados**<br><img src="docs/capturas/05_ofertas_vacio.png" alt="Ofertas sin resultados" width="200"> | **Ofertas: error**<br><img src="docs/capturas/06_ofertas_error.png" alt="Ofertas error" width="200"> |
 | **Resumen**<br><img src="docs/capturas/07_resumen.png" alt="Resumen" width="200"> | **Reserva confirmada**<br><img src="docs/capturas/08_reserva_confirmada.png" alt="Reserva confirmada" width="200"> | **Mis reservas**<br><img src="docs/capturas/09_mis_reservas.png" alt="Mis reservas" width="200"> |
