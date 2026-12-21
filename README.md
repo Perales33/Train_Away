@@ -212,20 +212,14 @@ la clave de depuración de Android, por lo que se instala en un dispositivo o em
 Las capturas de la carpeta [`docs/capturas`](docs/capturas) se generaron con los servicios
 simulados y datos de ejemplo:
 
-| Pantalla | Captura |
+| | |
 |---|---|
-| Formulario de reserva | <img src="docs/capturas/01_formulario.png" alt="Formulario" width="220"> |
-| Fecha y hora | <img src="docs/capturas/02_fecha_hora.png" alt="Fecha y hora" width="220"> |
-| Ofertas: buscando | <img src="docs/capturas/03_ofertas_buscando.png" alt="Ofertas buscando" width="220"> |
-| Ofertas: finalizada | <img src="docs/capturas/04_ofertas_resultados.png" alt="Ofertas finalizada" width="220"> |
-| Ofertas: sin resultados | <img src="docs/capturas/05_ofertas_vacio.png" alt="Ofertas sin resultados" width="220"> |
-| Ofertas: error | <img src="docs/capturas/06_ofertas_error.png" alt="Ofertas error" width="220"> |
-| Resumen de la reserva | <img src="docs/capturas/07_resumen.png" alt="Resumen" width="220"> |
-| Reserva confirmada | <img src="docs/capturas/08_reserva_confirmada.png" alt="Reserva confirmada" width="220"> |
-| Mis reservas | <img src="docs/capturas/09_mis_reservas.png" alt="Mis reservas" width="220"> |
-| Detalle de la reserva | <img src="docs/capturas/10_detalle.png" alt="Detalle de reserva" width="220"> |
-| Ajustes | <img src="docs/capturas/11_ajustes.png" alt="Ajustes" width="220"> |
-| Modo oscuro | <img src="docs/capturas/12_modo_oscuro.png" alt="Modo oscuro" width="220"> |
+| **Formulario de reserva**<br><img src="docs/capturas/01_formulario.png" alt="Formulario" width="260"> | **Fecha y hora**<br><img src="docs/capturas/02_fecha_hora.png" alt="Fecha y hora" width="260"> |
+| **Ofertas: buscando**<br><img src="docs/capturas/03_ofertas_buscando.png" alt="Ofertas buscando" width="260"> | **Ofertas: finalizada**<br><img src="docs/capturas/04_ofertas_resultados.png" alt="Ofertas finalizada" width="260"> |
+| **Ofertas: sin resultados**<br><img src="docs/capturas/05_ofertas_vacio.png" alt="Ofertas sin resultados" width="260"> | **Ofertas: error**<br><img src="docs/capturas/06_ofertas_error.png" alt="Ofertas error" width="260"> |
+| **Resumen de la reserva**<br><img src="docs/capturas/07_resumen.png" alt="Resumen" width="260"> | **Reserva confirmada**<br><img src="docs/capturas/08_reserva_confirmada.png" alt="Reserva confirmada" width="260"> |
+| **Mis reservas**<br><img src="docs/capturas/09_mis_reservas.png" alt="Mis reservas" width="260"> | **Detalle de la reserva**<br><img src="docs/capturas/10_detalle.png" alt="Detalle de reserva" width="260"> |
+| **Ajustes**<br><img src="docs/capturas/11_ajustes.png" alt="Ajustes" width="260"> | **Modo oscuro**<br><img src="docs/capturas/12_modo_oscuro.png" alt="Modo oscuro" width="260"> |
 
 ## Versión de Flutter (fvm)
 
