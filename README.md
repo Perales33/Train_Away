@@ -71,19 +71,33 @@ guarda el resultado en caché para reutilizar las estaciones, categorías y opci
 a descargarlo al cambiar de pantalla. `FormViewModel` marca `loading` antes de la petición,
 guarda el catálogo cuando termina y expone `error` si falla. La pantalla muestra un indicador,
 un mensaje con opción de reintento o el formulario según ese estado. Los horarios y la hora
-predeterminada también se cargan con `Future` en paralelo; `DateTimeViewModel` expone sus
+predeterminada también se cargan con `Future.wait` en paralelo; `DateTimeViewModel` expone sus
 estados de carga y error.
 
-Las ofertas se solicitan como lista mediante `ApiService.getOfertas()` y luego
-`RemoteOfertsRepository` las publica una a una en un `Stream`, con una pausa entre elementos.
-`MoreCheapViewModel` cuenta las ofertas recibidas, descarta las que no coinciden con el
-trayecto o mes, y conserva la más barata de cada día. La pantalla ordena esos resultados por
-precio y muestra hasta cinco; la lista se actualiza conforme llegan nuevas ofertas.
+### Modelo y repositorios de ofertas
 
-Mientras se reciben ofertas, `loading` permanece activo y el contador muestra cuántas han
-llegado. Si el flujo pasa tres segundos sin emitir una oferta, se cierra; al terminar, se
-activa `finalized`. Si no se encontró ninguna oferta válida, la pantalla muestra el estado
-vacío. Si el flujo falla, muestra el error y permite reintentar la búsqueda.
+`Oferta` representa una fecha, un origen, un destino y un precio. `OfertsRepository` define
+`ofertas()` como un `Stream<Oferta>`. Hay dos implementaciones: `LocalOfertsRepository`
+genera 50 ofertas aleatorias a partir del catálogo local con `async*`, `yield`, `Random` y
+`Future.delayed`; `RemoteOfertsRepository` obtiene la lista de `ApiService.getOfertas()`, la
+mezcla y la emite una a una con pausas. En la implementación remota, la petición HTTP completa
+antes de empezar a emitir el flujo.
+
+### Transformación del Stream y estados
+
+`MoreCheapViewModel` escucha el flujo porque el filtrado depende del trayecto y del mes que
+elige el usuario. En ese ViewModel, `where` conserva ofertas válidas para esa búsqueda,
+`map` normaliza la fecha al día, y `distinct` elimina ofertas idénticas consecutivas. Después,
+`_procesar` mantiene en un mapa la oferta de menor precio por día; el getter `ranking` ordena
+ese mapa y devuelve como máximo cinco resultados. El repositorio solo obtiene y emite datos,
+por lo que estas reglas de búsqueda no se duplican entre sus implementaciones.
+
+Antes de filtrar, el ViewModel cuenta cada oferta recibida. `timeout` cierra el flujo si pasan
+tres segundos sin una nueva oferta. `loading` indica que la búsqueda sigue abierta,
+`finalized` que terminó y `error` que falló. La pantalla muestra el contador y va actualizando
+la lista mientras llegan resultados; al finalizar sin ofertas válidas muestra un estado vacío,
+y si hay un error permite reintentar. El ViewModel cancela la suscripción anterior al iniciar
+otra búsqueda y también en `dispose` para no seguir procesando eventos al abandonar la pantalla.
 
 ## Navegación con go_router
 
@@ -94,9 +108,9 @@ para todas las pantallas.
 
 | Ruta | Pantalla | Cómo se llega |
 |---|---|---|
-| `/reservar` | Formulario reserva | Ruta inicial y pestaña «Reservar». |
-| `/reservar/fecha` | Fecha reserva | Ruta hija de `/reservar`, se apila con `push`. |
-| `/reservar/fecha/mas-baratos` | Ofertas más baratas | Ruta hija que recibe el trayecto y el mes y devuelve la oferta elegida. |
+| `/reservar` | Formulario reserva | Ruta inicial; carga el catálogo con `Future`. |
+| `/reservar/fecha` | Fecha reserva | Ruta hija; carga horarios con `Future.wait`. |
+| `/reservar/fecha/mas-baratos` | Ofertas más baratas | Ruta hija; busca ofertas con `Stream<Oferta>` y devuelve la elegida. |
 | `/reservar/confirmacion` | Confirmación de reserva | Ruta hija de `/reservar/fecha`, se apila con `push`. |
 | `/reserva-confirmada` | Reserva confirmada | Se llega con `go` tras guardar. |
 | `/mis-reservas` | Mis reservas | Pestaña «Mis reservas». |
@@ -249,6 +263,10 @@ dart run flutter_launcher_icons
 
 ## Bibliografía
 
+- [Futures and error handling (Dart)](https://dart.dev/libraries/async/futures-error-handling)
+- [Asynchronous programming: Streams (Dart)](https://dart.dev/libraries/async/using-streams)
+- [Creating streams in Dart](https://dart.dev/libraries/async/creating-streams)
+- [Stream.timeout API (Dart)](https://api.dart.dev/dart-async/Stream/timeout.html)
 - [go_router](https://pub.dev/packages/go_router)
 - [provider](https://pub.dev/packages/provider)
 - [sqflite](https://pub.dev/packages/sqflite)
