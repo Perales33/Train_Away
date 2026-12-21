@@ -247,12 +247,6 @@ dart run flutter_launcher_icons
 - `sqflite` requiere emulador Android o dispositivo físico; no funciona en web.
 - Las reservas no se pueden anular, por lo que no se implementan modificación ni borrado.
 
-## Entrega
-
-El ZIP debe incluir `lib/`, `assets/`, `android/`, `ios/`, `pubspec.yaml`, `pubspec.lock`,
-`analysis_options.yaml` y `README.md`. Excluye `build/`, `.dart_tool/`, `.idea/`, `.gradle/`
-(dentro de `android/`), `Pods/` (dentro de `ios/`) y cualquier carpeta exclusiva del IDE.
-
 ## Bibliografía
 
 - [go_router](https://pub.dev/packages/go_router)
