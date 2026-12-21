@@ -5,7 +5,7 @@ trayecto, los pasajeros, la categoría y los servicios adicionales, seleccionar 
 revisar el resumen y confirmar la reserva. Las reservas confirmadas se guardan en el
 dispositivo y el último trayecto se recuerda entre sesiones.
 
-> Proyecto académico de la Actividad 3 de Desarrollo para Dispositivos Móviles. La aplicación
+> Proyecto académico de la Actividad 4 de Desarrollo para Dispositivos Móviles. La aplicación
 > consulta el catálogo y las ofertas del servicio configurado; los horarios se proporcionan
 > mediante datos simulados. No compra billetes.
 
