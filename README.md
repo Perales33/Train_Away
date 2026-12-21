@@ -6,9 +6,8 @@ revisar el resumen y confirmar la reserva. Las reservas confirmadas se guardan e
 dispositivo y el último trayecto se recuerda entre sesiones.
 
 > Proyecto académico de la Actividad 3 de Desarrollo para Dispositivos Móviles. La aplicación
-> simula el proceso de reserva: no conecta con un servicio real ni compra billetes. Los
-> catálogos (estaciones, categorías, opciones y horarios) se cargan desde
-> `lib/mocks/mock_service.dart`.
+> consulta el catálogo y las ofertas del servicio configurado; los horarios se proporcionan
+> mediante datos simulados. No compra billetes.
 
 ## Funcionalidades
 
@@ -16,6 +15,7 @@ dispositivo y el último trayecto se recuerda entre sesiones.
 - Entre 1 y 8 pasajeros y categoría de 1ª o 2ª clase.
 - Servicios adicionales: equipaje, restaurante y coche cama.
 - Calendario en español con las fechas disponibles y selección de hora.
+- Consulta de los días más baratos del mes para el trayecto elegido, ordenados por precio.
 - Resumen de la reserva antes de confirmar, con diálogo de confirmación no anulable.
 - Pantalla de reserva confirmada con acceso directo a «Mis reservas».
 - Sección «Mis reservas» con el historial y el detalle de cada reserva.
@@ -27,27 +27,24 @@ dispositivo y el último trayecto se recuerda entre sesiones.
 ## Flujo de la aplicación
 
 ```text
-Formulario reserva ──> Fecha reserva ──> Confirmación de reserva
-        ↑                                        │
-        │                                   (diálogo)
-        │                              Sí ───────┴────── No
-        │                               │                │
-        │                               ▼                │
-        │                      Reserva confirmada        │
-        │                               │                │
-        └─────────────── Mis reservas <─┘                │
-                        └──> Detalle de reserva          │
-                                                         ▼
-                                              Formulario reserva
-                                             (datos conservados)
-```
+Formulario de reserva --> Fecha y hora --> Confirmación de reserva
+                              |                       |
+                              |                       +-- Confirmar --> Reserva confirmada
+                              |                       +-- Cancelar --> Formulario
+                              |
+                              +-- Botón "Días más baratos" --> Ofertas más baratas
+                                                                  |
+                              +-- vuelve a Fecha y hora <---------+
+                                  con la fecha y el precio elegidos
 
+Reserva confirmada --> Mis reservas --> Detalle de reserva
+```
 La barra inferior está visible en todas las pantallas de ambas secciones y el botón «atrás»
 del sistema respeta la pila de navegación.
 
 ## Estado compartido
 
-`ReservaModel` extiende `ChangeNotifier` y guarda la reserva en curso: origen, destino,
+`ReservaViewModel` extiende `ChangeNotifier` y guarda la reserva en curso: origen, destino,
 número de pasajeros, categoría, opciones de viaje, fecha y hora. Se registra con
 `ChangeNotifierProvider` dentro del `MultiProvider` de `main.dart`.
 
@@ -62,10 +59,31 @@ usan en su pantalla.
 
 | Provider | Responsabilidad |
 |---|---|
-| `ReservaModel` | Reserva en curso compartida por el formulario, la fecha y el resumen. |
-| `ReservasProvider` | Puente entre `ReservationDatabase` y las pantallas de «Mis reservas». |
-| `LastTrainProvider` | Último origen y destino con `SharedPreferencesAsync`. |
-| `ThemeProvider` | Tema claro/oscuro persistente (extra). |
+| `ReservaViewModel` | Reserva en curso compartida por el formulario, la fecha y el resumen. |
+| `MisReservasViewModel` | Carga y guarda reservas mediante `ReservationRepository`. |
+| `LastTrainViewModel` | Último origen y destino con `SharedPreferencesAsync`. |
+| `ThemeViewModel` | Tema claro/oscuro persistente (extra). |
+
+## Carga de catálogo, horarios y ofertas
+
+El catálogo se solicita con un `Future` a `ApiService.getCatalogo()`. `RemoteTrainRepository`
+guarda el resultado en caché para reutilizar las estaciones, categorías y opciones sin volver
+a descargarlo al cambiar de pantalla. `FormViewModel` marca `loading` antes de la petición,
+guarda el catálogo cuando termina y expone `error` si falla. La pantalla muestra un indicador,
+un mensaje con opción de reintento o el formulario según ese estado. Los horarios y la hora
+predeterminada también se cargan con `Future` en paralelo; `DateTimeViewModel` expone sus
+estados de carga y error.
+
+Las ofertas se solicitan como lista mediante `ApiService.getOfertas()` y luego
+`RemoteOfertsRepository` las publica una a una en un `Stream`, con una pausa entre elementos.
+`MoreCheapViewModel` cuenta las ofertas recibidas, descarta las que no coinciden con el
+trayecto o mes, y conserva la más barata de cada día. La pantalla ordena esos resultados por
+precio y muestra hasta cinco; la lista se actualiza conforme llegan nuevas ofertas.
+
+Mientras se reciben ofertas, `loading` permanece activo y el contador muestra cuántas han
+llegado. Si el flujo pasa tres segundos sin emitir una oferta, se cierra; al terminar, se
+activa `finalized`. Si no se encontró ninguna oferta válida, la pantalla muestra el estado
+vacío. Si el flujo falla, muestra el error y permite reintentar la búsqueda.
 
 ## Navegación con go_router
 
@@ -78,21 +96,22 @@ para todas las pantallas.
 |---|---|---|
 | `/reservar` | Formulario reserva | Ruta inicial y pestaña «Reservar». |
 | `/reservar/fecha` | Fecha reserva | Ruta hija de `/reservar`, se apila con `push`. |
+| `/reservar/fecha/mas-baratos` | Ofertas más baratas | Ruta hija que recibe el trayecto y el mes y devuelve la oferta elegida. |
 | `/reservar/confirmacion` | Confirmación de reserva | Ruta hija de `/reservar/fecha`, se apila con `push`. |
 | `/reserva-confirmada` | Reserva confirmada | Se llega con `go` tras guardar. |
 | `/mis-reservas` | Mis reservas | Pestaña «Mis reservas». |
 | `/mis-reservas/:id` | Detalle de reserva | Ruta hija con el id, se apila con `push`. |
 | `/ajustes?place=` | Ajustes (apariencia) | Extra; `place` indica la sección de origen. |
 
-Se usa `context.push` para las pantallas hijas del recorrido (fecha, confirmación, detalle y
+Se usa `context.push` para las pantallas hijas del recorrido (fecha, ofertas, confirmación, detalle y
 ajustes) porque deben apilarse y permitir volver atrás. Se usa `context.go` para cambiar
 entre las secciones principales, ir a «Reserva confirmada» y volver al formulario al
 rechazar el diálogo, porque en esos casos no se quiere conservar la pila anterior. Los datos
-no se pierden al volver porque viven en `ReservaModel`.
+no se pierden al volver porque viven en `ReservaViewModel`.
 
 El detalle recibe únicamente el identificador desde
 `GoRouterState.of(context).pathParameters['id']` y obtiene la reserva con
-`ReservasProvider.selectReserva(id)`. No se usa `extra` para pasar la reserva completa.
+`MisReservasViewModel.selectReserva(id)`. No se usa `extra` para pasar la reserva completa.
 
 El diálogo se muestra con `showDialog<bool>` y devuelve `true` al confirmar y `false` al
 rechazar. Tras el `await` se comprueba `context.mounted` antes de navegar o mostrar un
@@ -102,7 +121,7 @@ rechazar. Tras el `await` se comprueba `context.mounted` antes de navegar o most
 
 ### Reservas en SQLite
 
-`ReservationDatabase` es la única clase que conoce SQL y el fichero de la base de datos. Crea
+`ReservationLocalRepository` es la clase que conoce SQL y el fichero de la base de datos. Crea
 `train_away.db` la primera vez y la tabla `reservas`:
 
 ```sql
@@ -114,19 +133,21 @@ CREATE TABLE reservas (
   categoria TEXT NOT NULL,
   opciones TEXT NOT NULL,
   fecha TEXT NOT NULL,
-  hora TEXT NOT NULL
+  hora TEXT NOT NULL,
+  precio REAL
 );
 ```
 
 `Reserva.toMap()` y `Reserva.fromMap()` convierten entre el objeto Dart y la fila. Las
 consultas usan siempre `?` y `whereArgs`; el historial se ordena con `orderBy: 'id DESC'`.
-`ReservasProvider` hace de puente con las pantallas de «Mis reservas».
+`MisReservasViewModel` hace de puente entre el repositorio y las pantallas de «Mis reservas».
+La versión 2 de la base de datos añade la columna opcional `precio` a instalaciones existentes.
 
 ### Último trayecto y tema
 
-`LastTrainProvider` guarda el origen y el destino de la última reserva con
+`LastTrainViewModel` guarda el origen y el destino de la última reserva con
 `SharedPreferencesAsync` y los recupera al abrir el formulario. La primera vez no hay
-valores guardados y se usan las estaciones por defecto del mock. `ThemeProvider` guarda del
+valores guardados y se usan estaciones disponibles del catálogo. `ThemeViewModel` guarda del
 mismo modo la preferencia de tema claro/oscuro.
 
 Se separan ambos mecanismos porque SQLite almacena las reservas completas y permite
@@ -137,32 +158,19 @@ como el último trayecto o la apariencia.
 
 ```text
 lib/
-├── main.dart                    # MultiProvider, GoRouter y MaterialApp.router
-├── core/configs/app_theme.dart  # Temas claro y oscuro
+├── main.dart                    # Providers y arranque de la aplicación
+├── app.dart                     # MaterialApp.router, localización y temas
+├── router/router.dart           # Rutas y navegación con GoRouter
+├── core/theme/                  # Colores y temas claro/oscuro
 ├── data/
-│   └── reservation_database.dart # Acceso a SQLite (train_away.db)
-├── mocks/
-│   └── mock_service.dart        # Datos simulados de estaciones, categorías y horarios
-├── models/
-│   ├── clases_mock/             # Station, TravelCategory, TravelOption, TravelSchedule
-│   └── clases_reserva/          # Reserva y ReservaModel
-├── navigation/
-│   └── reserva_reinicio.dart    # Reinicio del flujo de reserva
-├── pages/
-│   ├── reservar_pages/          # Formulario, fecha, confirmación, éxito y diálogo
-│   ├── mis_reservas_pages/      # Lista, detalle y widgets de reserva
-│   └── settings_pages/          # Ajustes de apariencia
-├── providers/
-│   ├── reservas_provider.dart
-│   ├── last_train_provider.dart
-│   └── theme_provider.dart
-├── theme/app_colors.dart
-└── widgets/
-    ├── elements_styles/         # Botones, campos y etiquetas
-    ├── hour_selector/           # Selector de hora
-    └── navegation/              # AppBanner y BottomNavBar
+│   ├── repositories/            # Acceso a trenes, ofertas y reservas
+│   └── services/                # Cliente API y servicio simulado de horarios
+├── domain/models/               # Reserva, catálogo, estaciones y ofertas
+└── ui/
+    ├── reservas/                # Pantallas y ViewModels del flujo de reservas
+    ├── settings/                # Ajustes de apariencia
+    └── shared/widgets/          # Componentes reutilizables de interfaz
 ```
-
 ## Versión de Flutter (fvm)
 
 El proyecto está fijado a **Flutter 3.50.2** con [fvm](https://fvm.app/). La versión se
