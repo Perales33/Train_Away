@@ -17,6 +17,7 @@ dispositivo y el último trayecto se recuerda entre sesiones.
 - Calendario en español con las fechas disponibles y selección de hora.
 - Consulta de los días más baratos del mes para el trayecto elegido, ordenados por precio.
 - Resumen de la reserva antes de confirmar, con diálogo de confirmación no anulable.
+- Precio por persona de la oferta elegida guardado en la reserva y visible en el resumen, la confirmación y el detalle (mejora opcional).
 - Pantalla de reserva confirmada con acceso directo a «Mis reservas».
 - Sección «Mis reservas» con el historial y el detalle de cada reserva.
 - Persistencia de las reservas confirmadas en SQLite.
@@ -53,9 +54,9 @@ número de pasajeros, categoría, opciones de viaje, fecha y hora. Se registra c
   los callbacks para modificarlos.
 - `crearReserva()` valida los datos y construye el objeto `Reserva` que se guarda en SQLite.
 
-No todo vive en el estado compartido: los catálogos del mock y su indicador de carga, los
-horarios disponibles y la consulta del detalle se gestionan de forma local porque solo se
-usan en su pantalla.
+No todo vive en el estado compartido: el catálogo y su indicador de carga en el formulario,
+los horarios disponibles, las ofertas de «Días más baratos» y la consulta del detalle se
+gestionan con ViewModels locales porque solo se usan en su pantalla.
 
 | Provider | Responsabilidad |
 |---|---|
@@ -66,22 +67,29 @@ usan en su pantalla.
 
 ## Carga de catálogo, horarios y ofertas
 
-El catálogo se solicita con un `Future` a `ApiService.getCatalogo()`. `RemoteTrainRepository`
-guarda el resultado en caché para reutilizar las estaciones, categorías y opciones sin volver
-a descargarlo al cambiar de pantalla. `FormViewModel` marca `loading` antes de la petición,
-guarda el catálogo cuando termina y expone `error` si falla. La pantalla muestra un indicador,
-un mensaje con opción de reintento o el formulario según ese estado. Los horarios y la hora
-predeterminada también se cargan con `Future.wait` en paralelo; `DateTimeViewModel` expone sus
-estados de carga y error.
+El catálogo se solicita con `http.get` a `ApiService.getCatalogo()`. La petición aplica un
+`timeout`, comprueba que el código de estado sea `200`, decodifica el cuerpo como UTF-8 con
+`utf8.decode(response.bodyBytes)` y lo convierte con `jsonDecode`; cada modelo se construye con
+su `fromJson`. `RemoteTrainRepository` guarda el resultado en caché para reutilizar las
+estaciones, categorías y opciones sin volver a descargarlo al cambiar de pantalla.
+`FormViewModel` marca `loading` antes de la petición, guarda el catálogo cuando termina y expone
+`error` si falla. La pantalla muestra un indicador, un mensaje con opción de reintento o el
+formulario según ese estado. Los horarios y la hora predeterminada también se cargan con
+`Future.wait` en paralelo; `DateTimeViewModel` expone sus estados de carga y error.
+
+En `main.dart`, la constante `usarServiciosRemotos` decide si se inyectan las implementaciones
+remotas o las simuladas de `TrainRepository` y `OfertsRepository`; cambiar esa única línea
+alterna entre ambos servicios.
 
 ### Modelo y repositorios de ofertas
 
 `Oferta` representa una fecha, un origen, un destino y un precio. `OfertsRepository` define
 `ofertas()` como un `Stream<Oferta>`. Hay dos implementaciones: `LocalOfertsRepository`
 genera 50 ofertas aleatorias a partir del catálogo local con `async*`, `yield`, `Random` y
-`Future.delayed`; `RemoteOfertsRepository` obtiene la lista de `ApiService.getOfertas()`, la
-mezcla y la emite una a una con pausas. En la implementación remota, la petición HTTP completa
-antes de empezar a emitir el flujo.
+`Future.delayed`; `RemoteOfertsRepository` obtiene la lista de `ApiService.getOfertas()` con una
+única petición HTTP, la mezcla y la emite una a una con pausas aleatorias de entre 200 y
+1200 ms. En la implementación remota, la petición HTTP completa antes de empezar a emitir el
+flujo.
 
 ### Transformación del Stream y estados
 
@@ -116,6 +124,9 @@ para todas las pantallas.
 | `/mis-reservas` | Mis reservas | Pestaña «Mis reservas». |
 | `/mis-reservas/:id` | Detalle de reserva | Ruta hija con el id, se apila con `push`. |
 | `/ajustes?place=` | Ajustes (apariencia) | Extra; `place` indica la sección de origen. |
+
+La ruta `/reservar/fecha/mas-baratos` recibe `origen`, `destino`, `anio` y `mes` como
+parámetros de consulta y devuelve la oferta elegida con `context.pop(oferta)`.
 
 Se usa `context.push` para las pantallas hijas del recorrido (fecha, ofertas, confirmación, detalle y
 ajustes) porque deben apilarse y permitir volver atrás. Se usa `context.go` para cambiar
@@ -185,6 +196,37 @@ lib/
     ├── settings/                # Ajustes de apariencia
     └── shared/widgets/          # Componentes reutilizables de interfaz
 ```
+## Compilación de la APK
+
+```bash
+fvm flutter build apk --release
+```
+
+El proyecto usa `applicationId = "com.trainaway.grupo7"` y la etiqueta visible «Train Away G7».
+La APK de entrega (`TrainAway_Grupo7.apk`) solicita el permiso `INTERNET` y está firmada con
+la clave de depuración de Android, por lo que se instala en un dispositivo o emulador con
+`adb install -r TrainAway_Grupo7.apk`.
+
+## Capturas de la aplicación
+
+Las capturas de la carpeta [`docs/capturas`](docs/capturas) se generaron con los servicios
+simulados y datos de ejemplo:
+
+| Pantalla | Captura |
+|---|---|
+| Formulario de reserva | ![Formulario](docs/capturas/01_formulario.png) |
+| Fecha y hora | ![Fecha y hora](docs/capturas/02_fecha_hora.png) |
+| Ofertas: buscando | ![Ofertas buscando](docs/capturas/03_ofertas_buscando.png) |
+| Ofertas: finalizada | ![Ofertas finalizada](docs/capturas/04_ofertas_resultados.png) |
+| Ofertas: sin resultados | ![Ofertas vacío](docs/capturas/05_ofertas_vacio.png) |
+| Ofertas: error | ![Ofertas error](docs/capturas/06_ofertas_error.png) |
+| Resumen de la reserva | ![Resumen](docs/capturas/07_resumen.png) |
+| Reserva confirmada | ![Confirmada](docs/capturas/08_reserva_confirmada.png) |
+| Mis reservas | ![Mis reservas](docs/capturas/09_mis_reservas.png) |
+| Detalle de la reserva | ![Detalle](docs/capturas/10_detalle.png) |
+| Ajustes | ![Ajustes](docs/capturas/11_ajustes.png) |
+| Modo oscuro | ![Modo oscuro](docs/capturas/12_modo_oscuro.png) |
+
 ## Versión de Flutter (fvm)
 
 El proyecto está fijado a **Flutter 3.50.2** con [fvm](https://fvm.app/). La versión se
@@ -237,6 +279,7 @@ formulario trae el último trayecto y que la barra inferior marca la sección co
 
 ## Dependencias principales
 
+- `http`: peticiones HTTP al catálogo y a las ofertas.
 - `provider`: estado compartido con `ChangeNotifier`.
 - `go_router`: navegación declarativa, rutas hijas y `ShellRoute`.
 - `sqflite`: base de datos SQLite local para las reservas.

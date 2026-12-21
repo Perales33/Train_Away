@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:train_away/data/repositories/trenes/train_repository.dart';
-import 'package:train_away/domain/models/busqueda_ofertas_args.dart';
 import 'package:train_away/ui/reservas/reservar/widgets/hour_selection.dart';
 import 'package:train_away/ui/reservas/reservar/view_models/date_time_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
@@ -48,14 +47,17 @@ class DateTimePageContent extends StatelessWidget {
       final destino = catalogo.estaciones.firstWhere((station) => station.name == reserva.destino);
 
       // Obtenemos la oferta (Puede ser nula) para poder añadirla a la base de datos como a la reserva en sí
-      final Oferta? oferta = await context.push<Oferta>(
-        '/reservar/fecha/mas-baratos',
-        extra: BusquedaOfertasArgs(
-          origen: origen.id, 
-          destino: destino.id, 
-          mes: dateTime.visibleMonth
-        )
+      final uri = Uri(
+        path: '/reservar/fecha/mas-baratos',
+        queryParameters: {
+          'origen': origen.id,
+          'destino': destino.id,
+          'anio': '${dateTime.visibleMonth.year}',
+          'mes': '${dateTime.visibleMonth.month}',
+        },
       );
+
+      final Oferta? oferta = await context.push<Oferta>(uri.toString());
       if(!context.mounted || oferta == null) return;
 
       // Establecemos la fecha y el precio de la reserva con el procedente de la oferta

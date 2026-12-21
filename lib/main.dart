@@ -2,9 +2,13 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:train_away/app.dart';
+import 'package:train_away/data/repositories/ofertas/local_ofertas_repository.dart';
 import 'package:train_away/data/repositories/ofertas/oferts_repository.dart';
+import 'package:train_away/data/repositories/ofertas/remote_oferts_repository.dart';
 import 'package:train_away/data/repositories/reservas/reservation_local_repository.dart';
 import 'package:train_away/data/repositories/reservas/reservation_repository.dart';
+import 'package:train_away/data/repositories/trenes/local_train_repository.dart';
+import 'package:train_away/data/repositories/trenes/remote_train_repository.dart';
 import 'package:train_away/data/repositories/trenes/train_repository.dart';
 import 'package:train_away/data/services/api_service.dart';
 import 'package:train_away/data/services/mock_train_service.dart';
@@ -13,14 +17,8 @@ import 'package:train_away/ui/reservas/view_models/last_train_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/mis_reservas_view_model.dart';
 import 'package:train_away/ui/settings/view_models/setting_view_model.dart';
 
-
-// Servicio simulado
-// import 'package:train_away/data/repositories/ofertas/local_ofertas_repository.dart';
-// import 'package:train_away/data/repositories/trenes/local_train_repository.dart';
-
-// Servicio remoto
-import 'package:train_away/data/repositories/trenes/remote_train_repository.dart';
-import 'package:train_away/data/repositories/ofertas/remote_oferts_repository.dart';
+// Cambia esta constante para alternar entre los servicios remotos y los simulados.
+const bool usarServiciosRemotos = true;
 
 
 // Providers y Ejecución de la aplicación
@@ -44,23 +42,19 @@ void main() => runApp(
         
         // Catálogo y horarios
         Provider<TrainRepository>(
-          // Servicio con API.
-          create: (context) => RemoteTrainRepository(
-            api: context.read<ApiService>(), 
-            horarios: const MockTrainService()
-          ),
-
-          // Servicio simulado.
-          // create: (_) => LocalTrainRepository(const MockTrainService()),
+          create: (context) => usarServiciosRemotos
+              ? RemoteTrainRepository(
+                  api: context.read<ApiService>(),
+                  horarios: const MockTrainService(),
+                )
+              : LocalTrainRepository(const MockTrainService()),
         ),
-        
+
         // Ofertas
         Provider<OfertsRepository>(
-          // Servidor remoto.
-          create: (context) => RemoteOfertsRepository(context.read<ApiService>()),
-
-          // Servicio simulado.
-          // create: (context) => LocalOfertsRepository(context.read<TrainRepository>())
+          create: (context) => usarServiciosRemotos
+              ? RemoteOfertsRepository(context.read<ApiService>())
+              : LocalOfertsRepository(context.read<TrainRepository>()),
         ),
 
 

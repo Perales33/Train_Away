@@ -49,7 +49,37 @@ GoRouter crearRouter()
               routes: [
                 GoRoute(
                   path: 'mas-baratos',
-                  builder: (context, state) => MoreCheapPage(args: state.extra! as BusquedaOfertasArgs),
+                  builder: (context, state) {
+                    final parametros = state.uri.queryParameters;
+                    final origen = parametros['origen'];
+                    final destino = parametros['destino'];
+                    final anio = int.tryParse(parametros['anio'] ?? '');
+                    final mes = int.tryParse(parametros['mes'] ?? '');
+
+                    if (origen == null ||
+                        destino == null ||
+                        anio == null ||
+                        mes == null ||
+                        mes < 1 ||
+                        mes > 12) {
+                      return const Scaffold(
+                        body: Center(
+                          child: Text(
+                            'No se han indicado los datos de la búsqueda de ofertas.',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      );
+                    }
+
+                    return MoreCheapPage(
+                      args: BusquedaOfertasArgs(
+                        origen: origen,
+                        destino: destino,
+                        mes: DateTime(anio, mes),
+                      ),
+                    );
+                  },
                 )
               ]
             ),

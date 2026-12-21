@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:train_away/data/repositories/reservas/reservation_local_repository.dart';
+import 'package:train_away/data/repositories/reservas/reservation_repository.dart';
 import 'package:train_away/ui/reservas/mis_reservas/view_models/reserva_detalle_view_model.dart';
 import 'package:train_away/ui/reservas/mis_reservas/widgets/detalle_reserva.dart';
 import 'package:train_away/ui/reservas/mis_reservas/widgets/mensaje_detalle.dart';
@@ -19,8 +19,8 @@ class ReservaDetallePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => ReservaDetalleViewModel(
-        repository: ReservationLocalRepository.instance,
+      create: (providerContext) => ReservaDetalleViewModel(
+        repository: providerContext.read<ReservationRepository>(),
       )..cargar(id),
       child: const _ReservaDetalleContenido(),
     );
