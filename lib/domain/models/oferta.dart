@@ -1,5 +1,7 @@
+// Clase oferta para poder recuperar los datos desde la API o de la implementación local
 class Oferta 
 {
+  // Constructor de clase
   const Oferta({
     required this.fecha,
     required this.origen,
@@ -12,6 +14,7 @@ class Oferta
   final String destino;
   final double precio;
 
+  // Convertir la oferta en un mapa desde un json para cargarlos datos en dart
   factory Oferta.fromJson(Map<String, dynamic> json)
   {
     return Oferta(

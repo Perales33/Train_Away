@@ -5,12 +5,16 @@ import 'package:train_away/domain/models/busqueda_ofertas_args.dart';
 import 'package:train_away/ui/reservas/reservar/view_models/more_cheap_view_model.dart';
 import 'package:train_away/ui/shared/widgets/oferts/ofert_tile.dart';
 
+/// Define la pantalla MoreCheapPage y su provider
+// Configura la búsqueda de ofertas para el trayecto y mes recibidos.
 class MoreCheapPage extends StatelessWidget
 {
+  // Inicia la búsqueda con el trayecto y el mes recibidos.
   const MoreCheapPage({ required this.args, super.key});
 
   final BusquedaOfertasArgs args;
 
+  // Proporciona el ViewModel que realiza la búsqueda de ofertas.
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
@@ -26,6 +30,7 @@ class MoreCheapPage extends StatelessWidget
   }
 }
 
+// Contenido de la pantalla
 class _MoreCheapContent extends StatelessWidget {
   const _MoreCheapContent({ required this.args});
 
@@ -36,12 +41,19 @@ class _MoreCheapContent extends StatelessWidget {
     final vm = context.watch<MoreCheapViewModel>();
     final colors = Theme.of(context).colorScheme;
 
+    // Para actualizar la búsqueda de ofertas, miramos los tres estados:
     final String cabecera;
+
+    // Error
     if (vm.error != null) {
       cabecera = 'No se pudieron cargar las ofertas';
-    } else if (vm.loading) {
+    } 
+    // Búscando las ofertas
+    else if (vm.loading) {
       cabecera = 'Buscando ofertas... Recibidas ${vm.received}';
-    } else {
+    } 
+    // Finalización de la búsqueda
+    else {
       cabecera = 'Búsqueda finalizada. Ofertas recibidas ${vm.received}';
     }
 
@@ -59,7 +71,7 @@ class _MoreCheapContent extends StatelessWidget {
               ),
             ),
           ),
-
+          // En caso de error, se le permite al usuario reintentar la búsqueda
           if (vm.error != null)
             Expanded(
               child: _Estado(
@@ -77,12 +89,14 @@ class _MoreCheapContent extends StatelessWidget {
                 ),
               ),
             )
+          // En caso de que se esten cargando los datos, se muestra el estado de carga
           else if (vm.loading && vm.ranking.isEmpty)
             const Expanded(
               child: Center(
                 child: CircularProgressIndicator(),
               ),
             )
+          // Si no hay ofertas encontradas, se indica como que no se han encontrado
           else if (vm.finalized && vm.ranking.isEmpty)
             const Expanded(
               child: _Estado(
@@ -90,6 +104,7 @@ class _MoreCheapContent extends StatelessWidget {
                 mensaje: 'No hay ofertas para este trayecto y mes.',
               ),
             )
+          // Por último, se muestra en caso de encontrase las mejores ofertas por mes para ese trayecto
           else
             Expanded(
               child: ListView.separated(
@@ -108,6 +123,7 @@ class _MoreCheapContent extends StatelessWidget {
   }
 }
 
+// Presenta un mensaje de estado con una acción opcional.
 class _Estado extends StatelessWidget {
   const _Estado({required this.icono, required this.mensaje, this.accion});
 

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Clase que maneja la persistencia de Origen y Destino en SharedPreferences de forma asíncrona.
+// Recuerda el último origen y destino para sugerirlos en otra reserva.
 class LastTrainViewModel extends ChangeNotifier {
   // Claves para almacenar los valores.
   static const String _claveOrigen = 'last_train_origen';

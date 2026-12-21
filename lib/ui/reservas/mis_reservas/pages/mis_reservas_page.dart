@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:train_away/ui/reservas/mis_reservas/widgets/reserva_card.dart';
 import 'package:train_away/ui/reservas/view_models/mis_reservas_view_model.dart';
 
+// Pantalla que muestra las reservas guardadas por el usuario.
 class MisReservasPage extends StatelessWidget {
   const MisReservasPage({super.key});
 
@@ -13,7 +14,7 @@ class MisReservasPage extends StatelessWidget {
     final state = context.watch<MisReservasViewModel>();
 
     if (state.cargando) return const Center(child: CircularProgressIndicator());
-
+    
     if (state.error != null) {
       return Center(
         child: Padding(
@@ -40,7 +41,6 @@ class MisReservasPage extends StatelessWidget {
         ),
       );
     }
-
     if (state.reservas.isEmpty) {
       return Center(
         child: Padding(

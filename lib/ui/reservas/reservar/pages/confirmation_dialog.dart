@@ -62,7 +62,6 @@ class ConfirmationDialog extends StatelessWidget {
                 ),
               ),
             ),
-            
             Expanded(
               child: Container(
                 height: 50,
@@ -96,3 +95,4 @@ class ConfirmationDialog extends StatelessWidget {
     );
   }
 }
+

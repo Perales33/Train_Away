@@ -3,6 +3,7 @@ import 'package:train_away/data/repositories/trenes/train_repository.dart';
 import 'package:train_away/ui/reservas/view_models/last_train_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
 
+// Restablece el formulario después de completar una reserva.
 class SuccessViewModel extends ChangeNotifier {
   SuccessViewModel({required this._trainRepository});
 
@@ -10,7 +11,6 @@ class SuccessViewModel extends ChangeNotifier {
 
   bool _loading = false;
   bool get loading => _loading;
-
   Future<void> resetForm({
     required ReservaViewModel reserva,
     required LastTrainViewModel lastTrain,

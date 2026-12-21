@@ -1,4 +1,4 @@
-﻿import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:train_away/app.dart';
@@ -23,7 +23,7 @@ import 'package:train_away/data/repositories/trenes/remote_train_repository.dart
 import 'package:train_away/data/repositories/ofertas/remote_oferts_repository.dart';
 
 
-// Inicia la aplicación Train Away.
+// Providers y Ejecución de la aplicación
 void main() => runApp(
   // Providers de la aplicación.
   MultiProvider(
@@ -68,19 +68,16 @@ void main() => runApp(
         ChangeNotifierProvider(
           create: (_) => ReservaViewModel()
         ),
-        
         ChangeNotifierProvider(
           create: (_) => LastTrainViewModel()
         ),
-        
         ChangeNotifierProvider(
           create: (context) => MisReservasViewModel(context.read<ReservationRepository>())..chargeReservas(),
         ),
-        
         ChangeNotifierProvider(
           create: (_) => ThemeViewModel()..loadTheme()
         ),
-],
+    ],
     child: const App(),
   ),
 );

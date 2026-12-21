@@ -1,9 +1,9 @@
 import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:train_away/data/repositories/ofertas/oferts_repository.dart';
 import 'package:train_away/domain/models/oferta.dart';
 
+// Busca las ofertas del trayecto y mantiene las más baratas por día.
 class MoreCheapViewModel extends ChangeNotifier{
   MoreCheapViewModel(this._repository);
 
@@ -19,22 +19,21 @@ class MoreCheapViewModel extends ChangeNotifier{
   bool _loading = false;
   bool _finalized = false;
   String? _error;
-
   int get received => _received;
   bool get loading => _loading;
   bool get finalized => _finalized;
   String? get error => _error;
-
   List<Oferta> get ranking{
     final lista = _bestOferts.values.toList()..sort((a, b) => a.precio.compareTo(b.precio));
     return lista.take(5).toList();
   }
-
+  
   Future<void> buscar({
     required String origen,
     required String destino,
     required DateTime mes,
   }) async {
+    // Cancela la búsqueda anterior antes de empezar una nueva.
     await _subscription?.cancel();
 
     _origen = origen;
@@ -93,9 +92,9 @@ class MoreCheapViewModel extends ChangeNotifier{
       }
     );
   }
-
   bool _esValida(Oferta oferta)
   {
+    // Comprueba que la oferta corresponda al trayecto, mes y precio solicitados.
     final mes = _mes!;
 
     return oferta.precio > 0 &&
@@ -104,9 +103,9 @@ class MoreCheapViewModel extends ChangeNotifier{
       oferta.fecha.year == mes.year &&
       oferta.fecha.month == mes.month;
   }
-
   void _procesar(Oferta oferta)
   {
+    // Guarda la oferta solo si es la más barata de esa fecha.
     final dia = DateTime(
       oferta.fecha.year,
       oferta.fecha.month,
@@ -114,11 +113,9 @@ class MoreCheapViewModel extends ChangeNotifier{
     );
 
     final anterior = _bestOferts[dia];
-
     if(anterior == null || oferta.precio < anterior.precio) {
       _bestOferts[dia] = oferta;
     }
-
     notifyListeners();
   }
 

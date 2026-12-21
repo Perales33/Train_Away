@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:train_away/domain/models/reserva.dart';
 import 'package:train_away/data/repositories/reservas/reservation_repository.dart';
 
-// Clase para la persistencia de las reservas en la base de datos local.
+// Mantiene las reservas guardadas y coordina su consulta y persistencia.
 class MisReservasViewModel extends ChangeNotifier {
   // Constructor de la base de datos.
   MisReservasViewModel(this._repository);

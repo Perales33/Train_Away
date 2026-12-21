@@ -4,13 +4,12 @@ import 'package:train_away/domain/models/reserva.dart';
 import 'package:train_away/ui/reservas/view_models/last_train_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/mis_reservas_view_model.dart';
 
+// Guarda la reserva y actualiza el último trayecto seleccionado.
 class ConfirmacionReservaViewModel extends ChangeNotifier {
   bool _guardando = false;
   String? _error;
-
   bool get guardando => _guardando;
   String? get error => _error;
-
   Future<bool> confirmar({
     required Reserva reserva,
     required MisReservasViewModel misReservas,

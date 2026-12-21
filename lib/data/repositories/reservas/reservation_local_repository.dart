@@ -4,6 +4,7 @@ import 'package:train_away/data/repositories/reservas/reservation_repository.dar
 import 'package:train_away/domain/models/reserva.dart';
 
 // Para acceder a bbdd de SQLite.
+// Repositorio que guarda las reservas en la base de datos SQLite local.
 class ReservationLocalRepository implements ReservationRepository{
   ReservationLocalRepository._();
 
@@ -24,6 +25,7 @@ class ReservationLocalRepository implements ReservationRepository{
       ruta,
       version: 2,
       onCreate: _createDatabase,
+      // Actualizamos la base de datos para aquellas personas cuya versión instalada sea la 1
       onUpgrade:(db, oldVersion, newVersion) async {
         if(oldVersion < 2) {
           await db.execute('ALTER TABLE reservas ADD COLUMN precio REAL');
@@ -32,7 +34,7 @@ class ReservationLocalRepository implements ReservationRepository{
     );
   }
 
-  // Crea la tabla de reservas
+  // Crea la tabla de reservas (Con el precio)
   Future<void> _createDatabase(Database db, int version) async {
     await db.execute('''
       CREATE TABLE reservas (
@@ -79,7 +81,6 @@ class ReservationLocalRepository implements ReservationRepository{
       whereArgs: [id],
       limit: 1,
     );
-
     if (resultado.isEmpty) {
       return null;
     }

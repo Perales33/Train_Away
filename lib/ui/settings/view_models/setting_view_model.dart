@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Clase para manejar el tema de la aplicación y aplicar persistencia con shared preferences.
+// Carga y guarda la preferencia de tema claro u oscuro.
 class ThemeViewModel extends ChangeNotifier {
   // Clave para almacenar el estado del tema en shared preferences.
   static const String _themeKey = 'modo_oscuro';

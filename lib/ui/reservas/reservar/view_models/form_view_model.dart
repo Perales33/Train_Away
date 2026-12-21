@@ -6,6 +6,7 @@ import 'package:train_away/domain/models/travel_option.dart';
 import 'package:train_away/ui/reservas/view_models/last_train_view_model.dart';
 import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
 
+// Carga los datos del catálogo y prepara los valores iniciales del formulario.
 class FormViewModel extends ChangeNotifier {
   FormViewModel({required this._trainRepository});
 
@@ -16,17 +17,16 @@ class FormViewModel extends ChangeNotifier {
   List<TravelOption> _options = [];
   bool _loading = true;
   String? _error;
-
   List<Station> get stations => List.unmodifiable(_stations);
   List<TravelCategory> get categories => List.unmodifiable(_categories);
   List<TravelOption> get options => List.unmodifiable(_options);
   bool get loading => _loading;
   String? get error => _error;
-
   Future<void> loadData({
     required ReservaViewModel reserva,
     required LastTrainViewModel lastTrain,
   }) async {
+    // Recupera selecciones válidas o establece valores iniciales del catálogo.
     _loading = true;
     _error = null;
     notifyListeners();
@@ -37,7 +37,6 @@ class FormViewModel extends ChangeNotifier {
       _stations = catalogo.estaciones;
       _categories = catalogo.categorias;
       _options = catalogo.opciones;
-
       if(_stations.length < 2 || _categories.isEmpty)
       {
         throw StateError('El catálogo no tiene los suficientes datos');
@@ -58,11 +57,9 @@ class FormViewModel extends ChangeNotifier {
         ? destinoSaved! : defaultDestino;
 
       reserva.setTrayecto(origen: origen, destino: destination);
-
       if (reserva.categoria.isEmpty && _categories.isNotEmpty) {
         reserva.setCategorias(_categories.first.name);
       }
-
       if (reserva.opciones.isEmpty) {
         reserva.setOpciones({
           for (final option in _options) option.name: false,

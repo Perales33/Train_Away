@@ -56,7 +56,6 @@ class DetalleReserva extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 18),
-
                   InfoTile(label: 'Origen', value: reserva.origen),
                   InfoTile(label: 'Destino', value: reserva.destino),
                   Row(
@@ -77,9 +76,7 @@ class DetalleReserva extends StatelessWidget {
                       Expanded(child: InfoTile(label: 'Categoría', value: reserva.categoria)),
                     ],
                   ),
-
                   const SizedBox(height: 8),
-
                   Text(
                     'Opciones de viaje',
                     style: TextStyle(
@@ -89,7 +86,6 @@ class DetalleReserva extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-
                   if (reserva.opciones.isEmpty)
                     ValueBox(colors: colors, value: 'Sin opciones seleccionadas')
                   else
@@ -103,15 +99,13 @@ class DetalleReserva extends StatelessWidget {
                   if(reserva.precio != null)
                         InfoTile(
                           label: 'Precio por persona',
-                          value:
-                              '${reserva.precio!.toStringAsFixed(2).replaceAll('.', ',')} €',
+                          value: '${reserva.precio!.toStringAsFixed(2).replaceAll('.', ',')} €',
                         )
                 ],
               ),
             ),
           ),
         ),
-
         AppBottomButton(
           label: 'Volver',
           outlined: true,

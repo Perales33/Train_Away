@@ -7,6 +7,7 @@ import 'package:train_away/ui/reservas/reservar/view_models/success_view_model.d
 import 'package:train_away/ui/shared/widgets/buttons/bottom_button.dart';
 import 'package:train_away/data/repositories/trenes/train_repository.dart';
 
+// Prepara las dependencias de la pantalla de reserva completada.
 class SuccessPage extends StatelessWidget {
   const SuccessPage({super.key});
 
@@ -21,6 +22,7 @@ class SuccessPage extends StatelessWidget {
   }
 }
 
+// Informa del resultado y ofrece volver a reservar o ver las reservas.
 class SuccessPageContent extends StatelessWidget {
   const SuccessPageContent({super.key});
 
@@ -71,7 +73,6 @@ class SuccessPageContent extends StatelessWidget {
                       reserva: context.read<ReservaViewModel>(), 
                       lastTrain: context.read<LastTrainViewModel>() 
                     );
-
                     if(context.mounted)
                     {
                       context.go('/reservar');

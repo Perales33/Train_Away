@@ -4,5 +4,6 @@ class TravelOption {
 
   final String id;
   final String name;
+  // Devuelve si la opcion ha sido seleccionada o no
   bool get selected => false;
 }

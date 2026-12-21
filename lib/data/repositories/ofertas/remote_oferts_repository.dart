@@ -4,6 +4,7 @@ import 'package:train_away/data/services/api_service.dart';
 import 'package:train_away/domain/models/oferta.dart';
 import 'package:train_away/data/repositories/ofertas/oferts_repository.dart';
 
+// Repositorio que obtiene ofertas de la API y las emite progresivamente.
 class RemoteOfertsRepository implements OfertsRepository{
   RemoteOfertsRepository(this._api);
 

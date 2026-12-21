@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-// Clase que representa una reserva.
+// Datos de una reserva y conversión para guardarla en la base de datos.
 class Reserva {
   // Constructor de la clase.
   const Reserva({
@@ -64,6 +64,7 @@ class Reserva {
     return "${fecha.day} de $_monthString de ${fecha.year}";
   }
 
+  /// Devuelve el mes en formato String.
   String get _monthString {
     switch (fecha.month) {
       case 1:

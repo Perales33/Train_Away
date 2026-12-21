@@ -11,6 +11,7 @@ import 'package:train_away/ui/shared/widgets/forms/form_option.dart';
 import 'package:train_away/ui/shared/widgets/forms/form_select_field.dart';
 import 'package:train_away/data/repositories/trenes/train_repository.dart';
 
+// Proporciona el ViewModel que necesita el formulario de reserva.
 class FormPage extends StatelessWidget
 {
   const FormPage({ super.key});
@@ -26,18 +27,23 @@ class FormPage extends StatelessWidget
   }
 }
 
+// Formulario para elegir trayecto, pasajeros, categoría y opciones.
 class FormPageContent extends StatefulWidget {
   const FormPageContent({super.key});
 
+  // Estado de la pantalla
   @override
   State<FormPageContent> createState() => _FormPageContentState();
 }
-
 class _FormPageContentState extends State<FormPageContent> {
+  
+  // Estado inicial del formulario y 
+  // esperar a que se carguen todos los datos para poder construir la pantalla
   @override
   void initState() {
     super.initState();
 
+    // Carga el catálogo cuando el árbol ya tiene disponibles sus providers.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<FormViewModel>().loadData(
         reserva: context.read<ReservaViewModel>(),
@@ -52,11 +58,13 @@ class _FormPageContentState extends State<FormPageContent> {
     final colors = Theme.of(context).colorScheme;
     final form = context.watch<FormViewModel>();
     final reserva = context.watch<ReservaViewModel>();
-
+    
+    // Espera a que se carguen los datos
     if (form.loading) {
       return const Center(child: CircularProgressIndicator());
     }
 
+    // En caso de error, devuelve un botón para reintentar
     if(form.error != null)
     {
       return Center(
@@ -76,7 +84,7 @@ class _FormPageContentState extends State<FormPageContent> {
         ),
       );
     }
-
+    // En caso de que estén vacíos los datos, se muestra el mensaje
     if (form.stations.isEmpty || form.categories.isEmpty) {
       return const Center(child: Text('No hay datos disponibles'));
     }

@@ -10,6 +10,8 @@ import 'package:train_away/ui/reservas/view_models/reserva_view_model.dart';
 import 'package:train_away/ui/shared/widgets/buttons/bottom_button.dart';
 import 'package:train_away/domain/models/oferta.dart';
 
+// Construcción del provider propio de la aplicación
+// Crea el estado de horarios usado durante la selección de fecha.
 class DateTimePage extends StatelessWidget {
   const DateTimePage({super.key});
 
@@ -22,6 +24,8 @@ class DateTimePage extends StatelessWidget {
   }
 }
 
+// Contenido de la pantalla de 'Horario y Fechas'
+// Permite elegir la fecha, consultar horarios y buscar días económicos.
 class DateTimePageContent extends StatelessWidget {
   const DateTimePageContent({super.key});
 
@@ -29,19 +33,21 @@ class DateTimePageContent extends StatelessWidget {
   static final DateTime _firstDay = DateTime(_now.year, _now.month, _now.day);
   static final DateTime _lastDay = DateTime(_now.year + 2, 12, 31);
 
+  // Método para poder obtener las mejores ofertas del mes
   Future<void> _openCheapDays(
     BuildContext context,
     ReservaViewModel reserva,
     DateTimeViewModel dateTime
   ) async {
+    // Convierte los nombres elegidos en identificadores para buscar ofertas.
     try {
       final catalogo = await context.read<TrainRepository>().getCatalogo();
-
       if(!context.mounted) return;
 
       final origen = catalogo.estaciones.firstWhere((station) => station.name == reserva.origen);
       final destino = catalogo.estaciones.firstWhere((station) => station.name == reserva.destino);
 
+      // Obtenemos la oferta (Puede ser nula) para poder añadirla a la base de datos como a la reserva en sí
       final Oferta? oferta = await context.push<Oferta>(
         '/reservar/fecha/mas-baratos',
         extra: BusquedaOfertasArgs(
@@ -50,9 +56,9 @@ class DateTimePageContent extends StatelessWidget {
           mes: dateTime.visibleMonth
         )
       );
-
       if(!context.mounted || oferta == null) return;
 
+      // Establecemos la fecha y el precio de la reserva con el procedente de la oferta
       reserva.setFecha(oferta.fecha);
       reserva.setPrecio(oferta.precio);
 
@@ -70,7 +76,9 @@ class DateTimePageContent extends StatelessWidget {
     
   }
   
+  // Método para poder confimar la reserva e ir a la última pantalla de reserva
   void _confirmSelection(BuildContext context, ReservaViewModel reserva) {
+    // Solo avanza cuando se han seleccionado fecha y hora.
     if (reserva.fecha == null || reserva.hora == null) return;
     context.push('/reservar/confirmacion');
   }
@@ -159,8 +167,7 @@ class DateTimePageContent extends StatelessWidget {
                                   dateTime.setVisibleMonth(fechaVisible);
                                 }
                               },
-                              monthViewSettings:
-                                  const DateRangePickerMonthViewSettings(
+                              monthViewSettings: const DateRangePickerMonthViewSettings(
                                 showTrailingAndLeadingDates: false,
                                 firstDayOfWeek: DateTime.monday,
                               ),
@@ -215,6 +222,8 @@ class DateTimePageContent extends StatelessWidget {
                                       onChanged: reserva.setHora,
                                     ),
                   ),
+
+                  // Botón para ir a la sección de ofertas más baratas
                   TextButton.icon(
                     onPressed: () => _openCheapDays(context, reserva, dateTime),
                     icon: const Icon(Icons.savings_outlined),

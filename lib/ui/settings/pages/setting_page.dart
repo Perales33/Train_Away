@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:train_away/ui/settings/view_models/setting_view_model.dart';
 
 // Clase que permite representar la página de ajustes de la aplicación.
+// Pantalla para consultar y cambiar el tema de la aplicación.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 

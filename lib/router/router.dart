@@ -12,6 +12,7 @@ import 'package:train_away/domain/models/busqueda_ofertas_args.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+// Define las rutas y los parámetros de navegación de la aplicación.
 GoRouter crearRouter()
 {
   // Configuración de las rutas de la aplicación utilizando GoRouter.

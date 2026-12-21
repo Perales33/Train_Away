@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:train_away/data/repositories/trenes/train_repository.dart';
 import 'package:train_away/domain/models/travel_schedule.dart';
 
-
+// Horarios disponibles y mes visible en la selección de fecha y hora.
 class DateTimeViewModel extends ChangeNotifier {
   DateTimeViewModel({required this._trainRepository});
 
@@ -13,17 +13,14 @@ class DateTimeViewModel extends ChangeNotifier {
   DateTime _visibleMonth = DateTime.now();
   bool _loading = false;
   String? _error;
-
   List<TravelSchedule> get schedules => List.unmodifiable(_schedules);
   DateTime get visibleMonth => _visibleMonth;
   bool get loading => _loading;
   String? get error => _error;
 
   String? get defaultHour => _defaultSchedule?.time;
-
   void setVisibleMonth(DateTime fecha) {
     final mes = DateTime(fecha.year, fecha.month);
-
     if(_visibleMonth.year == mes.year && _visibleMonth.month == mes.month)
     {
       return;
@@ -31,8 +28,8 @@ class DateTimeViewModel extends ChangeNotifier {
 
     _visibleMonth = mes;
   }
-
   Future<void> loadSchedules() async {
+    // Carga a la vez los horarios y la hora sugerida.
     _loading = true;
     _error = null;
     notifyListeners();

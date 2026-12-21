@@ -2,8 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:train_away/domain/models/reserva.dart';
 
-// Clase que hace de modelo de reservas, actualizando los datos y notificando cuando hay cambios.
-// Además, permite almacenar los datos, creando la persistencia de la aplicación.
+// Estado del borrador de reserva compartido entre las pantallas del flujo.
 class ReservaViewModel extends ChangeNotifier
 {
   // Variables con valores por defecto de la reserva.
@@ -89,13 +88,14 @@ class ReservaViewModel extends ChangeNotifier
   // Método que permite crear la reserva a partir de los datos.
   Reserva crearReserva()
   {
+    // Comprueba los campos obligatorios antes de crear la reserva definitiva.
     final fechaSel = _fecha;
     final horaSel = _hora;
-
     if(_origen.isEmpty || _destino.isEmpty || _categoria.isEmpty || fechaSel == null || horaSel == null) {
       throw StateError('Faltan datos para la reserva');
     }
 
+    // Deuelve la reserva
     return Reserva(
       origen: _origen, 
       destino: _destino, 
@@ -113,6 +113,7 @@ class ReservaViewModel extends ChangeNotifier
     required String origen,
     required String destino
   }) {
+    // Limpia las selecciones y conserva el trayecto indicado como inicio.
     _origen = origen;
     _destino = destino;
     _pasajeros = 1;

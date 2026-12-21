@@ -2,6 +2,7 @@ import 'package:train_away/domain/models/stations.dart';
 import 'package:train_away/domain/models/travel_category.dart';
 import 'package:train_away/domain/models/travel_option.dart';
 
+// Estaciones, categorías y opciones disponibles para hacer una reserva.
 class Catalogo 
 {
   const Catalogo({
@@ -14,10 +15,16 @@ class Catalogo
   final List<TravelCategory> _categorias;
   final List<TravelOption> _opciones;
 
+  /// Devuelve las estaciones.
   List<Station> get estaciones => _estaciones;
+  
+  /// Devuelve las categorias.
   List<TravelCategory> get categorias => _categorias;
+  
+  /// Devuelve las opciones.
   List<TravelOption> get opciones => _opciones;
 
+  // Convertir de un archivo .json a un mapa para poder manejar los datos con dart
   factory Catalogo.fromJson(Map<String, dynamic> json) {
     return Catalogo(
       estaciones: (json['estaciones'] as List)

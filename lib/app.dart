@@ -8,12 +8,14 @@ import 'package:provider/provider.dart';
 import 'package:train_away/ui/settings/view_models/setting_view_model.dart';
 import 'package:train_away/router/router.dart';
 
+// Clase de configuración de la aplicación
 class App extends StatelessWidget {
   const App({super.key});
 
   // Widget de la aplicación
   @override
   Widget build(BuildContext context) {
+    // Tema y Sistema de rutas de la aplicación
     final themeMode = context.watch<ThemeViewModel>().themeMode;
     final router = crearRouter();
     

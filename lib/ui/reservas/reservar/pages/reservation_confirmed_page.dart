@@ -11,6 +11,7 @@ import 'package:train_away/ui/shared/widgets/buttons/bottom_button.dart';
 import 'package:train_away/ui/shared/widgets/confirmation/info_tile.dart';
 import 'package:train_away/ui/shared/widgets/confirmation/value_box.dart';
 
+// Proporciona el estado necesario para confirmar y guardar una reserva.
 class ReservationConfirmedPage extends StatelessWidget {
   const ReservationConfirmedPage({super.key});
 
@@ -23,20 +24,20 @@ class ReservationConfirmedPage extends StatelessWidget {
   }
 }
 
+// Muestra el resumen y gestiona la confirmación final de la reserva.
 class ReservationConfirmedContent extends StatelessWidget {
   const ReservationConfirmedContent({super.key});
 
+  // Pide confirmación, guarda la reserva y abre la pantalla de éxito.
   Future<void> _confirmReserva(BuildContext context) async {
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (_) => const ConfirmationDialog(),
     );
-
     if (!context.mounted) return;
 
     // Si se cierra el diálogo sin elegir, permanecemos en el resumen.
     if (confirmar == null) return;
-
     if (!confirmar) {
       context.go('/reservar');
       return;
@@ -50,9 +51,7 @@ class ReservationConfirmedContent extends StatelessWidget {
         misReservas: context.read<MisReservasViewModel>(),
         lastTrain: context.read<LastTrainViewModel>(),
       );
-
       if (!context.mounted) return;
-
       if (guardada) {
         context.go('/reserva-confirmada');
       } else {
@@ -69,10 +68,12 @@ class ReservationConfirmedContent extends StatelessWidget {
     }
   }
 
+  // Devuelve la fecha con día y mes de dos cifras.
   String _formatDate(DateTime value) =>
       '${value.day.toString().padLeft(2, '0')} / '
       '${value.month.toString().padLeft(2, '0')} / ${value.year}';
 
+  // Widget de la pantalla
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -165,8 +166,7 @@ class ReservationConfirmedContent extends StatelessWidget {
                       if(reserva.precio != null)
                         InfoTile(
                           label: 'Precio por persona',
-                          value:
-                              '${reserva.precio!.toStringAsFixed(2).replaceAll('.', ',')} €',
+                          value: '${reserva.precio!.toStringAsFixed(2).replaceAll('.', ',')} €',
                         )
                     ],
                   ),
